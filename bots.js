@@ -56,7 +56,7 @@ Garry|Garry Kasparov|m|#dda880|#a3a19e|R|#5a6a5a|n||#27467e|bluesuit
 Levy|Levy Rozman of GothamChess|m|#f0c09c|#3a241a|V|#5a4024|s|f|#8a1f3f|floral,specs
 Hikaru|Hikaru Nakamura|m|#e8b88e|#1c1615|H|#3a2014|s|k|#3a4252|orangeshirt
 Magnus|Magnus Carlsen|m|#f2c4a2|#94673c|Q|#5a8098|s|s|#363b48|blazer
-Gilad The Master|grandmaster|m|#e6b08a|#2a1a14|S|#4f8a5a|s|s|#1f3f8a|suit,medal,crown`.split('\n').map(l=>l.split('|'));
+Gilad The Master|chess engine|m|#e6b08a|#2a1a14|S|#4f8a5a|s|s|#1f3f8a|suit,medal,crown`.split('\n').map(l=>l.split('|'));
 
 const K='#2a1712';
 const G=(d,g,o=1)=>`<path d="${d}" fill="url(#${g})" opacity="${o}"/>`;
