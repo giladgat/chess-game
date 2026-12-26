@@ -79,7 +79,17 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 #mods{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:16px;padding:16px}
 #mods header{display:flex;align-items:center;gap:20px}#mods h1{font-size:32px}#mods header button{width:auto}
 #tiles{place-self:center;width:min(100%,560px,calc(100dvh - 110px));display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.5vw,18px)}
-#tiles button{aspect-ratio:1;min-height:0;background:var(--light);border-radius:8px}
+#tiles button{aspect-ratio:1;min-height:0;background:var(--light);border-radius:8px;padding:0;container-type:inline-size;color:var(--bg)}
+#tiles span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}
+/* Long chess: a plain board, half as wide as it is tall. */
+#play.long{max-width:clamp(320px,calc((100dvh - 190px)/2),520px)}
+@media(max-width:700px){#play.long{max-width:440px}}
+/* Row numbers and column letters go on the frame; the shadow closes hairline gaps between rows. */
+.long .sq span{color:var(--ink);font-size:11px}.long .sq .r{left:auto;right:calc(100% + 1px);top:50%;transform:translateY(-50%);letter-spacing:-.5px}.long .sq .f{right:50%;bottom:auto;top:calc(100% + 1px);transform:translateX(50%)}
+.long .sq{box-shadow:0 1px var(--light)}.long .sq.d{box-shadow:0 1px var(--dark)}
+.long .sq.last{box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--mark) 50%,transparent)}.long .sq.sel{box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--mark) 82%,transparent)}.long .sq.hint{box-shadow:inset 0 0 0 5px #1d6fd1}
+.long .sq{background:var(--light)}.long .sq.d{background:var(--dark)}.long .sq.check{background:radial-gradient(#fff 5%,#ff2a1a 75%)}
+#foe [hidden]{display:none}
 </style></head><body>
 <section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3" aria-label="Blank button 3"></button></nav></div><div id="rank" style="padding:0"></div></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
@@ -96,31 +106,31 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 </main>
 <script>
 // Rules and search. Self-contained, because its source is also run inside a Web Worker.
-// Squares are rank*16+file (0x88). Pieces: 1 pawn 2 knight 3 bishop 4 rook 5 queen 6 king; negative = black.
-function engine(){
-  const b=new Int8Array(128),ks=[4,116],VAL=[0,100,320,330,500,900,0];
+// H is the number of ranks: 8, or 16 for long chess. Squares are rank*16+file, and s&OFF is non-zero off the board. Pieces: 1 pawn 2 knight 3 bishop 4 rook 5 queen 6 king; negative = black.
+function engine(H=8){
+  const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,320,330,500,900,0];
   const N=[14,18,31,33,-14,-18,-31,-33],D=[15,17,-15,-17],R=[1,-1,16,-16],Q=[...D,...R];
-  const MASK={0:13,4:12,7:14,112:7,116:3,119:11};
+  const MASK={0:13,4:12,7:14,[T]:7,[T+4]:3,[T+7]:11};
   let side=1,cr=15,ep=-1,half=0,log=[];
-  function load(fen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'){
+  function load(fen=`rnbqkbnr/pppppppp/${'8/'.repeat(H-4)}PPPPPPPP/RNBQKBNR w KQkq - 0 1`){
     const p=fen.split(' ');b.fill(0);log=[];
-    p[0].split('/').forEach((row,i)=>{let s=(7-i)*16;for(const c of row){if(+c){s+=+c;continue}
+    p[0].split('/').forEach((row,i)=>{let s=(H-1-i)*16;for(const c of row){if(+c){s+=+c;continue}
       const t=' pnbrqk'.indexOf(c.toLowerCase()),w=c!==c.toLowerCase();b[s]=w?t:-t;if(t===6)ks[w?0:1]=s;s++}});
     side=p[1]==='w'?1:-1;cr=[...'KQkq'].reduce((a,c,i)=>a|(p[2].includes(c)?1<<i:0),0);
     ep=p[3]==='-'?-1:(p[3][1]-1)*16+p[3].charCodeAt(0)-97;half=+p[4]||0}
   function attacked(s,by){
-    for(const d of[15,17]){const f=s-by*d;if(!(f&0x88)&&b[f]===by)return true}
-    for(const d of N)if(!((s+d)&0x88)&&b[s+d]===2*by)return true;
-    for(let i=0;i<8;i++){let t=s+Q[i],n=1;while(!(t&0x88)){const p=b[t]*by;
+    for(const d of[15,17]){const f=s-by*d;if(!(f&OFF)&&b[f]===by)return true}
+    for(const d of N)if(!((s+d)&OFF)&&b[s+d]===2*by)return true;
+    for(let i=0;i<8;i++){let t=s+Q[i],n=1;while(!(t&OFF)){const p=b[t]*by;
       if(p){if(p===5||p===(i<4?3:4)||(n===1&&p===6))return true;break}t+=Q[i];n++}}
     return false}
   const inCheck=()=>attacked(ks[side>0?0:1],-side);
   function gen(caps){const out=[],add=(f,t,x=0,p=0)=>out.push({f,t,x,p,c:x===1?-side:b[t]});
-    for(let s=0;s<120;s++){if(s&0x88)continue;const p=b[s]*side;if(p<=0)continue;
-      if(p===1){const r=side>0?s>>4:7-(s>>4),put=(t,x)=>{if(r===6)for(const q of caps?[5]:[5,4,3,2])add(s,t,0,q);else add(s,t,x)};
-        const u=s+16*side;if(!b[u]&&(!caps||r===6)){put(u,0);if(r===1&&!b[u+16*side])add(s,u+16*side,3)}
-        for(const d of[u-1,u+1])if(!(d&0x88)){if(b[d]*side<0)put(d,0);else if(d===ep)add(s,d,1)}continue}
-      for(const d of p===2?N:p===3?D:p===4?R:Q){let t=s+d;while(!(t&0x88)){const q=b[t]*side;
+    for(let s=0;s<W;s++){if(s&OFF)continue;const p=b[s]*side;if(p<=0)continue;
+      if(p===1){const r=side>0?s>>4:H-1-(s>>4),put=(t,x)=>{if(r===H-2)for(const q of caps?[5]:[5,4,3,2])add(s,t,0,q);else add(s,t,x)};
+        const u=s+16*side;if(!b[u]&&(!caps||r===H-2)){put(u,0);if(r===1&&!b[u+16*side])add(s,u+16*side,3)}
+        for(const d of[u-1,u+1])if(!(d&OFF)){if(b[d]*side<0)put(d,0);else if(d===ep)add(s,d,1)}continue}
+      for(const d of p===2?N:p===3?D:p===4?R:Q){let t=s+d;while(!(t&OFF)){const q=b[t]*side;
         if(q>0)break;if(q||!caps)add(s,t);if(q||p===2||p===6)break;t+=d}}
       if(p===6&&!caps){const k=side>0?1:4;
         if(cr&k&&!b[s+1]&&!b[s+2]&&!inCheck()&&!attacked(s+1,-side))add(s,s+2,2);
@@ -131,7 +141,7 @@ function engine(){
     if(k===6)ks[side>0?0:1]=m.t;
     if(m.x===1)b[m.t-16*side]=0;
     if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=4*side;b[r?m.t+1:m.t-2]=0}
-    if(m.x===3&&[m.t-1,m.t+1].some(s=>!(s&0x88)&&b[s]===-side))ep=m.f+16*side;
+    if(m.x===3&&[m.t-1,m.t+1].some(s=>!(s&OFF)&&b[s]===-side))ep=m.f+16*side;
     cr&=(MASK[m.f]??15)&(MASK[m.t]??15);side=-side}
   function undo(){const[m,c,e,h,p]=log.pop();side=-side;cr=c;ep=e;half=h;b[m.f]=p;b[m.t]=m.x===1?0:m.c;
     if(p*side===6)ks[side>0?0:1]=m.f;
@@ -140,26 +150,26 @@ function engine(){
   const ok=()=>!attacked(ks[side>0?1:0],side); // after make: did the mover leave their king safe?
   const legal=()=>gen().filter(m=>{make(m);const r=ok();undo();return r});
   const key=()=>b.join('')+side+'/'+cr+'/'+ep;
-  const ADV=[0,0,4,10,22,45,80,0],HOME=[20,30,15,-5,0,-5,30,20];
+  const RISE=[0,0,4,10,22,45,80,80],ADV=Array.from({length:H},(_,r)=>{const x=1+(r-1)*5/(H-3),i=x|0;return RISE[i]+(RISE[i+1]-RISE[i])*(x-i)}),HOME=[20,30,15,-5,0,-5,30,20];
   function evaluate(){let e=0,heavy=0,bw=0,bb=0;const pcs=[];
-    for(let s=0;s<120;s++){if(s&0x88){s+=7;continue}const p=b[s];if(!p)continue;const a=Math.abs(p);
+    for(let s=0;s<W;s++){if(s&OFF){s+=7;continue}const p=b[s];if(!p)continue;const a=Math.abs(p);
       if(a>1&&a<6)heavy+=VAL[a];if(p===3)bw++;if(p===-3)bb++;pcs.push(s)}
     const end=heavy<2700;
-    for(const s of pcs){const p=b[s],a=Math.abs(p),w=p>0?1:-1,f=s&7,r=w>0?s>>4:7-(s>>4),c=7-Math.abs(f-3.5)-Math.abs(r-3.5);let v=VAL[a];
-      if(a===1)v+=end||(f>1&&f<6)||r>3?ADV[r]+(f===3||f===4?(r===1?-18:r===3?14:0):0):0;
-      else if(a===2)v+=c*8-30;else if(a===3)v+=c*4-8+(r?6:-6);else if(a===4)v+=(r===6?20:0)+(f===3||f===4?6:0);
+    for(const s of pcs){const p=b[s],a=Math.abs(p),w=p>0?1:-1,f=s&7,r=w>0?s>>4:H-1-(s>>4),c=7-Math.abs(f-3.5)-Math.abs(r-(H-1)/2)*7/(H-1);let v=VAL[a];
+      if(a===1)v+=end||(f>1&&f<6)||r>=H/2?ADV[r]+(f===3||f===4?(r===1?-18:r===3?14:0):0):0;
+      else if(a===2)v+=c*8-30;else if(a===3)v+=c*4-8+(r?6:-6);else if(a===4)v+=(r===H-2?20:0)+(f===3||f===4?6:0);
       else if(a===5)v+=c;else v+=end?c*9:r?-r*20-10:HOME[f];
       e+=v*w}
     return(e+(bw>1?30:0)-(bb>1?30:0))*side+8}
-  let stop=0,nodes=0;const hist=new Int32Array(16384);
-  const order=ms=>{for(const m of ms)m.s=m.c||m.p?1e7+10*VAL[Math.abs(m.c)]+VAL[m.p]-VAL[Math.abs(b[m.f])]/10:hist[m.f*128+m.t];return ms.sort((x,y)=>y.s-x.s)};
+  let stop=0,nodes=0;const hist=new Int32Array(W*W);
+  const order=ms=>{for(const m of ms)m.s=m.c||m.p?1e7+10*VAL[Math.abs(m.c)]+VAL[m.p]-VAL[Math.abs(b[m.f])]/10:hist[m.f*W+m.t];return ms.sort((x,y)=>y.s-x.s)};
   const tick=()=>{if(!(++nodes&511)&&Date.now()>stop)throw'time'};
   function quiet(al,be){tick();const v=evaluate();if(v>=be)return v;if(v>al)al=v;
     for(const m of order(gen(true))){make(m);if(!ok()){undo();continue}const s=-quiet(-be,-al);undo();if(s>=be)return s;if(s>al)al=s}
     return al}
   function search(d,al,be,ply){const chk=inCheck();if(chk&&ply<30)d++;if(d<=0)return quiet(al,be);tick();if(half>=100)return 0;
     let any=false;for(const m of order(gen())){make(m);if(!ok()){undo();continue}any=true;const s=-search(d-1,-be,-al,ply+1);undo();
-      if(s>al){al=s;if(s>=be){if(!m.c)hist[m.f*128+m.t]+=d*d;return s}}}
+      if(s>al){al=s;if(s>=be){if(!m.c)hist[m.f*W+m.t]+=d*d;return s}}}
     return any?al:chk?ply-1e5:0}
   // Bot i of 0..53 (Gilad The Master, 54, plays Stockfish's moves and only falls back on this): fewer random moves, then less misjudgement, deeper search, and from 40 on only more thinking time.
   const strength=i=>({max:i<12?1:i<24?2:i<40?3:30,ms:i<40?2500:300*1.2**(i-40),noise:i<40?220*(1-i/40)**2:0,slip:Math.max(0,.85-.04*i)});
@@ -178,7 +188,7 @@ function engine(){
 <script src="chat.js?v=4"></script>
 <script>
 {
-const $=i=>document.getElementById(i),E=engine(),VALUE=[0,1,3,3,5,9,0],NAMES=['','pawn','knight','bishop','rook','queen','king'];
+const $=i=>document.getElementById(i),BOARD={8:engine(),16:engine(16)},VALUE=[0,1,3,3,5,9,0],NAMES=['','pawn','knight','bishop','rook','queen','king'];
 const SHAPE=['',
  '<path d="M18.5 19h8q0 8 5.5 14h-19q5.500-6 5.500-14z"/><circle cx="22.500" cy="13.500" r="6"/><path d="M16 19.500h13"/>',
  '<path d="M13.500 33q-.5-7 8-13-4 1-7 4.500-3 1.500-5.500-2 .5-5 5-9.500l1.500-6.500 4 3.200q13 .3 14 13.300.4 6-1 10z"/><path d="M24 13.500q5 3 5 11" fill="none"/><circle cx="18" cy="14.500" r="1" class="dot"/>',
@@ -186,11 +196,12 @@ const SHAPE=['',
  '<path d="M11.500 8.500h5.500v3.500h3v-3.500h5v3.500h3v-3.500h5.500v8.500l-4 3 1.500 13h-17l1.500-13-4-3z"/><path d="M15.500 20h14"/>',
  '<path d="M7.500 14l6.500 8 1-12 5.500 11 2-13 2 13 5.500-11 1 12 6.500-8-5 19h-20z"/><circle cx="7.500" cy="13" r="2.200"/><circle cx="15" cy="9" r="2.200"/><circle cx="22.500" cy="7" r="2.200"/><circle cx="30" cy="9" r="2.200"/><circle cx="37.500" cy="13" r="2.200"/><path d="M13 29h19"/>',
  '<path d="M22.500 11q5 1 4 7 4.500-4 9-1.500 5 4 0 11l-3 5.500h-20l-3-5.500q-5-7 0-11 4.500-2.500 9 1.500-1-6 4-7z"/><path d="M22.500 3.500v8M18.800 6.800h7.400" class="cross"/><path d="M22.500 18v11M12.500 29h20"/>'];
+let H=8,E=BOARD[8]; // ranks on the board in play, and its rules
 let set=-1; // the theme whose chess set is in play, or -1 for the plain one
 const piece=p=>{if(set>=0)return themedPiece(p,set);const w=p>0,a=Math.abs(p);return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fffaf0':'#2b2026'}" stroke="${w?'#3a2024':'#0d080a'}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><g ${w?'':'style="stroke:#e9cdb4;stroke-width:1.1"'}>${SHAPE[a].replace('class="dot"',`fill="${w?'#3a2024':'#e9cdb4'}"`)}<path d="M10 39.500v-3q0-3.500 4-3.500h17q4 0 4 3.500v3z"/></g></svg>`};
 const sqName=s=>'abcdefgh'[s&7]+((s>>4)+1);
 let mv=[],prev=null,made=[],sans=[],seen={},legal=[],sel=-1,flip=false,hint=null,over='',job=0,busy=false,drag=null,sq={},bot=0,games={},open=false;
-const worker=new Worker(URL.createObjectURL(new Blob([`const E=(${engine})();onmessage=({data:d})=>{E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
+const worker=new Worker(URL.createObjectURL(new Blob([`const B={8:(${engine})(),16:(${engine})(16)};onmessage=({data:d})=>{const E=B[d.h];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
 const mode=()=>+$('mode').value,human=()=>!over&&(!mode()||E.side===mode());
 const state=()=>({games,mode:$('mode').value,bot:open?bot:-1});
 
@@ -207,16 +218,16 @@ function apply(f,t,p){const m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);if(!m)ret
   return true}
 // The ending plays after a mating move, then opens the start screen. Undo, New game or leaving bumps job, which calls it off.
 function furl(){$('flag')?.remove();document.querySelector('.mated')?.classList.remove('mated')}
-function finale(){const s=E.king(),id=job,col=flip?7-(s&7):s&7,row=flip?s>>4:7-(s>>4),d=col<4?1:-1,x=d>0?1:36;
+function finale(){const s=E.king(),id=job,col=flip?7-(s&7):s&7,row=flip?s>>4:H-1-(s>>4),d=col<4?1:-1,x=d>0?1:36;
   sq[s].classList.add('mated');
   // Ten units are one square; the pole stands where the cross was and the flag flies toward the middle of the board.
-  $('board').insertAdjacentHTML('beforeend',`<svg id="flag" viewBox="0 0 37 18" role="img" aria-label="White flag: Checkmate" style="--lean:${d*3}deg;width:42.550%;left:${4+11.5*(col+.5-x/10)}%;top:${4+11.5*(row-1.500)}%"><path class="pole" d="M${x} 17.500V.8" stroke="#6b4322" stroke-width="1" stroke-linecap="round"/><g class="cloth" style="transform-origin:${d>0?'left':'right'} center"><path d="M1 1.500q9-1.800 17.500 0t17.500 0v10.500q-9 1.800-17.500 0T1 12z" fill="#fff" stroke="#c9c2bb" stroke-width=".3"/><text x="18.500" y="8.900">Checkmate</text></g></svg>`);
+  $('board').insertAdjacentHTML('beforeend',`<svg id="flag" viewBox="0 0 37 18" role="img" aria-label="White flag: Checkmate" style="--lean:${d*3}deg;width:42.550%;left:${4+11.5*(col+.5-x/10)}%;top:${(4+11.5*(row-1.500))/(8+11.5*H)*100}%"><path class="pole" d="M${x} 17.500V.8" stroke="#6b4322" stroke-width="1" stroke-linecap="round"/><g class="cloth" style="transform-origin:${d>0?'left':'right'} center"><path d="M1 1.500q9-1.800 17.500 0t17.500 0v10.500q-9 1.800-17.500 0T1 12z" fill="#fff" stroke="#c9c2bb" stroke-width=".3"/><text x="18.500" y="8.900">Checkmate</text></g></svg>`);
   $('flag').scrollIntoView({block:'center',behavior:'smooth'});
   setTimeout(()=>{if(id===job)exit($('lobby'))},5500)}
 // The bot's speech bubble. Lines are not repeated until the bot has run out of fresh ones for the moment, and a new line
 // waits its turn unless it matters (now), so the bubble stays up long enough to read.
 let said=new Set,spoke=0,hush=0;
-function say(kinds,now){if(!now&&Date.now()-spoke<3500)return;
+function say(kinds,now){if(!CHAT[bot]||!now&&Date.now()-spoke<3500)return;
   const all=kinds.map(k=>CHAT[bot][k]),fresh=now?all:all.filter(l=>!said.has(l));if(!fresh.length){all.forEach(l=>said.delete(l));return}
   const line=fresh[Math.random()*fresh.length|0];said.add(line);spoke=Date.now();$('say').textContent=line;$('say').classList.remove('off');
   clearTimeout(hush);hush=setTimeout(()=>$('say').classList.add('off'),8000)}
@@ -235,7 +246,7 @@ function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);prev=nu
   if(over.startsWith('Checkmate'))finale();else next()}
 function ask(how,done){const id=++job,at=Date.now();busy=true;render();
   worker.onmessage=({data})=>{if(data.id===id)setTimeout(()=>{if(id!==job)return;busy=false;done(data.m)},Math.max(0,450-(Date.now()-at)))};
-  worker.postMessage({id,mv,how})}
+  worker.postMessage({id,mv,how,h:H})}
 // Gilad The Master's moves come from Stockfish 18, about 7 MB, loaded the first time he is opened. fish is a promise of a function
 // from a list of moves to Stockfish's best one. If it can't load, he plays with the built-in search until it can.
 const MASTER=54,SF='https://unpkg.com/stockfish@18.0.5/bin/stockfish-18-lite-single.';
@@ -252,7 +263,7 @@ function engineMove(){const id=++job,list=mv.slice();busy=true;render();
   inTime(wake(),30000).then(best=>inTime(best(list),15000)).then(u=>{if(id!==job)return;busy=false;
     const m=legal.find(m=>sqName(m.f)+sqName(m.t)+' nbrq'.charAt(m.p-1).trim()===u);if(!m)throw'illegal';play(m.f,m.t,m.p)})
   .catch(()=>{if(id===job)ask(E.strength(MASTER),m=>play(m.f,m.t,m.p))})}
-function next(){if(over||human())return;if(bot===MASTER)engineMove();else ask(E.strength(bot),m=>play(m.f,m.t,m.p))}
+function next(){if(over||human())return;if(bot===MASTER)engineMove();else ask(bot==='long'?{max:4,ms:1500,noise:8,slip:0}:E.strength(bot),m=>play(m.f,m.t,m.p))}
 function attempt(f,t,slide){const o=legal.filter(m=>m.f===f&&m.t===t);if(!o.length)return false;
   if(o.length===1){play(f,t,o[0].p,slide);return true}
   const at=job;$('promo').innerHTML=[5,4,3,2].map(p=>`<button data-p="${p}" aria-label="${NAMES[p]}">${piece(p*E.side)}</button>`).join('');$('promo').hidden=false;$('promo').firstChild.focus();
@@ -260,17 +271,18 @@ function attempt(f,t,slide){const o=legal.filter(m=>m.f===f&&m.t===t);if(!o.leng
 function tap(s){if(!human()||!$('promo').hidden)return;if(sel>=0&&attempt(sel,s,true))return;sel=E.b[s]*E.side>0&&sel!==s?s:-1;render()}
 
 function layout(){for(const s in sq)sq[s].remove();
-  for(let i=0;i<64;i++){const r=flip?i>>3:7-(i>>3),f=flip?7-(i&7):i&7,s=r*16+f,e=sq[s]=document.createElement('button');e.dataset.s=s;e.base='sq'+((r+f)&1?'':' d');
-    e.tabIndex=i===56?0:-1;e.lab=(i%8?'':`<span class="r">${r+1}</span>`)+(i<56?'':`<span class="f">${'abcdefgh'[f]}</span>`);$('board').append(e)}}
+  for(let i=0,n=H*8;i<n;i++){const r=flip?i>>3:H-1-(i>>3),f=flip?7-(i&7):i&7,s=r*16+f,e=sq[s]=document.createElement('button');e.dataset.s=s;e.base='sq'+((r+f)&1?'':' d');
+    e.tabIndex=i===n-8?0:-1;e.lab=(i%8?'':`<span class="r">${r+1}</span>`)+(i<n-8?'':`<span class="f">${'abcdefgh'[f]}</span>`);$('board').append(e)}}
+const foe=()=>BOTS[bot]?.[0]??'Computer';
 function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f===sel),chk=E.inCheck();
   for(const s in sq){const e=sq[s],p=E.b[s],n=+s,t=to.find(m=>m.t===n);
     e.className=[e.base,last&&(last.f===n||last.t===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&'cap',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
     if(e.p!==p){e.innerHTML=e.lab+(p?piece(p):'');e.p=p}
     e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+NAMES[Math.abs(p)]:'empty'}${t?', legal move':''}`)}
   const who=E.side>0?'White':'Black';
-  $('status').textContent=over||(busy&&!human()?BOTS[bot][0]+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':''));
+  $('status').textContent=over||(busy&&!human()?foe()+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':''));
   const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*VALUE[Math.abs(p)],0);
-  for(const[id,c]of[['top',flip?1:-1],['bottom',flip?-1:1]])$(id).innerHTML=`<b>${c>0?'White':'Black'}${mode()?c===mode()?' (you)':` (${BOTS[bot][0]})`:''}</b>`+made.filter(m=>m.c*c<0).map(m=>m.c).sort((x,y)=>Math.abs(y)-Math.abs(x)).map(piece).join('')+(lead*c>0?`<i>+${lead*c}</i>`:'');
+  for(const[id,c]of[['top',flip?1:-1],['bottom',flip?-1:1]])$(id).innerHTML=`<b>${c>0?'White':'Black'}${mode()?c===mode()?' (you)':` (${foe()})`:''}</b>`+made.filter(m=>m.c*c<0).map(m=>m.c).sort((x,y)=>Math.abs(y)-Math.abs(x)).map(piece).join('')+(lead*c>0?`<i>+${lead*c}</i>`:'');
   let h='';for(let i=0;i<sans.length;i+=2)h+=`<li><span>${i/2+1}.</span>${[i,i+1].map(j=>`<span class="${j===sans.length-1?'now':''}">${sans[j]||''}</span>`).join('')}</li>`;
   $('moves').innerHTML=h||'<li style="display:block">Moves appear here</li>';$('moves').scrollTop=1e6;
   $('undo').disabled=!mv.length&&!prev;$('undo').textContent=!mv.length&&prev?'Restore game':'Undo';$('hint').disabled=!human()||busy;
@@ -299,7 +311,11 @@ const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),document.queryS
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t))};
 // Open a board against bot i, picking up an unfinished game with it.
-function enter(i){bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}`;if(i===MASTER)wake().catch(()=>{});
+const size=h=>{H=h;E=BOARD[h];$('play').classList.toggle('long',h>8);for(const i of['pic','say'])$(i).hidden=h>8;$('leave').textContent=h>8?'Mods':'All bots'};
+// Long chess: the usual pieces and rules on a board 8 wide and 16 long, against the computer.
+function enterLong(){size(16);bot='long';open=true;prev=null;flip=mode()<0;$('name').textContent='Long Chess';$('rung').textContent='8 by 16 squares, against the computer';
+  dress();show(document.querySelector('main'));layout();rebuild(games.long);if(over)rebuild([]);render();next()}
+function enter(i){size(8);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}`;if(i===MASTER)wake().catch(()=>{});
   dress(Math.min(i/6|0,THEMES.length-1));show(document.querySelector('main'));layout();rebuild(games[i]);if(over)rebuild([]);render();said=new Set;say([0],true);next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode}
@@ -309,10 +325,11 @@ const hot=window.claude?.hot;hot?.snapshot?.(state);
 $('grid').innerHTML=BOTS.map((b,i)=>`${i%6||i>53?'':`<h2>${THEMES[i/6][0]}</h2>`}<button data-i="${i}" aria-label="${b[0]}, ${b[1]}, bot ${i+1} of ${BOTS.length}" title="${b[0]}, ${b[1]}">${face(i)}<span>${b[0]}</span></button>`).join('');
 $('grid').onclick=e=>{const k=e.target.closest('button');if(k)enter(+k.dataset.i)};
 $('start1').onclick=()=>show($('squares'));$('back').onclick=()=>show($('lobby'));
-$('tiles').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-label="Empty square ${n}"></button>`).join('');
+$('tiles').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-label="${n===2?'Long Chess':'Empty square '+n}">${n===2?'<span>Long<br>Chess</span>':''}</button>`).join('');
+$('tiles').children[1].onclick=enterLong;
 $('start2').onclick=()=>show($('mods'));$('home').onclick=()=>show($('lobby'));
 const exit=to=>{furl();quiet();dress();open=false;job++;busy=false;show(to)};
-$('leave').onclick=()=>{exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
+$('leave').onclick=()=>{if(bot==='long'){exit($('mods'));$('tiles').children[1].focus();return}exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
 $('rank').innerHTML=[4,2,3,5,6,3,2,4].map(p=>`<span>${piece(p)}</span>`).join('');
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
