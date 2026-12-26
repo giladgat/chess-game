@@ -1,4 +1,4 @@
-// A chess set per theme, in the same order as THEMES. Each piece is drawn in a 45x45 box, standing on its theme's base.
+// A chess set per theme, in the same order as THEMES, then set 9 for the Animal Chess mod. Each piece is drawn in a 45x45 box, standing on its theme's base.
 const themedPiece=(()=>{
 // For white then black: light side, shaded side, outline, accent; last, a second accent shared by both.
 const INK=[
@@ -10,7 +10,8 @@ const INK=[
  ['#fffaf0','#eed4a8','#5a3418','#e0653c','#4c3a30','#1a110b','#efe3c4','#ffb43a','#fff'],
  ['#ffffff','#f3dcc8','#124058','#ff7a52','#25567a','#061c2c','#c0efff','#ff9a6a','#fff6ea'],
  ['#ffffff','#ffdcea','#5c1f48','#ff5a96','#3a4796','#10143a','#d8e6ff','#3fb8f0','#ffd83d'],
- ['#fff6de','#e6c284','#4a2810','#cf951f','#4a3426','#120a06','#ead29c','#e8b53a','#fff']];
+ ['#fff6de','#e6c284','#4a2810','#cf951f','#4a3426','#120a06','#ead29c','#e8b53a','#fff'],
+ ['#fffaf0','#ecd2a4','#3f2814','#e8892f','#55505a','#17141b','#f2dfc4','#e8892f','#ffd23d']];
 // Mirrors a left half drawn from the top centre (x 22.5) down to the bottom centre into a closed outline.
 const both=d=>{let at=null;const segs=[];for(const[,k,v]of d.matchAll(/([MLQC])([^MLQC]*)/g)){const n=v.match(/-?\d*\.?\d+/g).map(Number),size={M:2,L:2,Q:4,C:6}[k];
   for(let i=0;i<n.length;i+=size){const pts=[];for(let j=i;j<i+size;j+=2)pts.push([n[j],n[j+1]]);if(k!=='M')segs.push([k,at,pts]);at=pts[pts.length-1]}}
@@ -98,7 +99,15 @@ const SETS=[
   y('M22.5 21L19 21C19 27 17 30 15.5 33L22.5 33')+c(22.5,5.500,2.100,A)+y('M22.5 7C16.500 12 15.500 16 17 20L22.5 20.5')+p('M24.700 9.500l-3 7',`${N} stroke-width="1.800"`)+p('M16 20h13v2.800H16z',A),
   y('M22.5 7.5L20.500 7.5L20.5 10.500L17.300 10.500L17.300 7.5L12.500 7.5L13.3 15.500L17 18.500C17.500 25 16 29 15 33L22.5 33')+n('M13.300 15.500h18.400')+p('M16.500 18h12v2.600h-12z',A),
   y('M22.5 21L18.300 21C18.800 26.500 16.500 30 15 33L22.5 33')+y('M22.5 8.500L20 11L17.300 7.500L15.300 10.500L11.500 8.500L16.300 19L22.5 19')+c(22.5,6,2.300,A)+n('M15 16q7.500 2 15 0')+p('M15.500 18.800h14v2.800h-14z',A),
-  y('M22.5 21L18.300 21C18.800 26.500 16.500 30 15 33L22.5 33')+y('M22.5 9.500Q17 9 13 11.500L16.300 19.500L22.5 19.500')+n('M22.5 10v9M18 10.500l1.500 8.500M27 10.500L25.500 19')+p('M15.500 19h14v2.800h-14z',A)+cross(1,1.050)]];
+  y('M22.5 21L18.300 21C18.800 26.500 16.500 30 15 33L22.5 33')+y('M22.5 9.500Q17 9 13 11.500L16.300 19.500L22.5 19.500')+n('M22.5 10v9M18 10.500l1.500 8.500M27 10.500L25.500 19')+p('M15.500 19h14v2.800h-14z',A)+cross(1,1.050)],
+ // Animals: mouse, horse, owl in a mitre, elephant carrying a castle, tiger in a crown, lion with the king's cross.
+ [y('M22.5 32.5L13.500 32.5L12 35.500L9.500 37L9 41L22.5 41')+n('M12 36h21'),
+  y('M22.5 26L18 27L14.500 33L22.5 33')+m(c(13.300,12.500,5.600)+c(13.300,12.500,3,glow))+y('M22.5 12C16 12 13 16.500 14 21C15 26 19 29.500 22.5 29.500')+big(19.500)+c(22.5,26,1.700,A)+m(n('M17.500 25l-6-1M17.700 26.700l-5.500 1.300',.8)),
+  p('M20 7.500C31 6 38 18 35 33L26 33z',A)+n('M29 10l-3 4M33 15.500l-4 2.500M35 22l-4.500 1.500M35.300 28l-4.300.5')+p('M15 33C14.500 26.500 20 24 21 19.500 18 21.500 15.500 22 13 25L10.500 24.500 8 21.500C10 17.500 12.500 15.500 13.500 12L13 5.500 17.500 9 20 4.500 22 9C29 11 32.500 20 30 33z')+`<ellipse cx="16.800" cy="14.500" rx="1.400" ry="1.800" ${I}/>`+c(10.700,21.300,.9,I)+n('M10.800 24.500q1.700-.2 2.700-1.500'),
+  y('M22.5 10.500C17 10.500 14.500 11 11.500 8.500C10.500 15 11 19 12.500 23C14 27 15.500 30 15 33L22.5 33')+m(p('M12.500 20C10 24 11 29.500 15 32.500 16 28 15 24 12.500 20z',A)+c(18,17.500,4.100,'fill="#fff"')+c(18.500,17.500,2,'fill="#1a1014" stroke="none"')+c(17.900,16.800,.7,'fill="#fff" stroke="none"'))+p('M22.5 19.500l-1.900 2 1.900 3.300 1.900-3.300z',B)+n('M19.500 27.500q1.500 1.300 3 0 1.500 1.300 3 0M21 30.300q1.500 1.200 3 0')+y('M22.5 .8C18.500 3.500 17 7 17.800 11L22.5 11.500',B)+p('M25.500 4l-2.300 4',`${N} stroke-width="1.700"`),
+  m(p('M15.500 13C9 9.500 3.500 13 4.500 20 5.500 26 11 28 15.500 25z')+p('M13.500 15.500C10 13.700 7 15.500 7.500 19.700 8 23 11 24.300 13.500 23z',glow+' opacity=".75"'))+y('M22.5 10.500C16.500 10.500 13.500 14 13.500 19C13.500 23 15 25.500 17 27L15 33L22.5 33')+m(p('M18.300 25q-3.300 1.200-3 5 3.300-.3 5-3.500z','fill="#fff"')+`<ellipse cx="17.500" cy="19" rx="1.300" ry="1.700" ${I}/>`)+p('M25.300 20.500V28q0 2 2 1.700l1.200 2.500q-8.800 2.300-8.800-4.200V20.500')+n('M20 23.500h5M20 26.200h5',.9)+y('M22.5 6.500L20.600 6.500L20.600 3.500L17.500 3.500L17.500 6.500L15.600 6.500L15.600 3.500L12.700 3.500L14 12L22.5 12',A)+n('M13.500 8.700h18'),
+  y('M22.5 26L17.500 27.500L14.500 33L22.5 33')+m(c(12.800,13.500,3.400)+c(12.800,13.500,1.500,glow))+y('M22.5 10C14.500 10 11 14.500 11 20C11 26 16.500 29.800 22.5 29.800')+m(p('M11.400 17.500l4.300 1.200-4.700 1.400zM11.300 22.500l4-.3-3 3zM18 11l1.500 3.800 1-4.400z',A+' stroke-width=".7"'))+big(20)+p('M20.700 23.800h3.600l-1.800 2z',I)+n('M19.500 27q1.500 1 3-.8 1.500 1.800 3 .8')+y('M22.5 2.500L20 7.500L16 2.500L15.300 7.500L11 4.500L13.500 12L22.5 11',B)+m(c(16,2.500,1.300,A)+c(10.800,4.300,1.300,A))+c(22.5,2.300,1.500,A),
+  y('M22.5 28L17 29L14.500 33L22.5 33')+p('M'+Array.from({length:24},(_,i)=>{const a=Math.PI*(i/12-.5),q=i%2?11.300:13.800;return`${(22.5+q*Math.cos(a)).toFixed(2)} ${(20.5+q*.93*Math.sin(a)).toFixed(2)}`}).join('L')+'z',A)+m(c(15,14.500,2.500))+y('M22.5 12.500C16.500 12.500 14 16 14 20.500C14 26 18 29.500 22.5 29.500')+big(19.800)+p('M20.500 23.300h4l-2 2.200z',I)+n('M19.300 27q1.700.8 3.200-1 1.500 1.800 3.200 1')+cross(.5,1.100)]];
 document.body.insertAdjacentHTML('afterbegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${INK.map((k,t)=>[0,4].map(o=>`<linearGradient id="p-${t}${o?'b':'w'}" gradientUnits="userSpaceOnUse" x1="9" y1="6" x2="34" y2="40"><stop offset=".25" stop-color="${k[o]}"/><stop offset="1" stop-color="${k[o+1]}"/></linearGradient>`).join('')).join('')}</defs></svg>`);
 return(q,t)=>{const w=q>0,k=INK[t],o=w?0:4,g=`p-${t}${w?'w':'b'}`;const art=(Math.abs(q)===1?`<g transform="translate(4.050 7.380)scale(.82)">${SETS[t][1]+SETS[t][0]}</g>`:SETS[t][Math.abs(q)]+SETS[t][0]).replace(/@a/g,k[o+3]).replace(/@b/g,k[8]).replace(/@l/g,k[o+2]).replace(/@g/g,g);
   // Black pieces have a pale outline, so a dark rim goes underneath to hold their edge on light squares.

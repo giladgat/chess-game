@@ -80,7 +80,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 #go{background:var(--gold);color:#2a0a0e;padding:0 28px}
 #tiles{display:grid;grid-template:repeat(4,var(--t))/var(--t) minmax(0,600px);place-content:start center;gap:12px 24px}
 .mod{width:var(--t);aspect-ratio:1;min-height:0;background:var(--light);border-radius:8px;padding:0;container-type:inline-size;color:var(--bg)}
-.mod span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}
+.mod span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}.mod[data-m=animal] span{font-size:27cqw}
 #rivals{grid-area:1/2/-1/3;align-self:stretch;width:100%;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start;padding:12px;border-radius:10px;background:var(--deep)}#rivals h2:first-child{margin-top:0}
 #mods [aria-pressed=true]{outline:4px solid var(--gold);outline-offset:0}#rivals [aria-pressed=true]{background:var(--gold)}
 @media(max-width:700px){#mods{gap:12px;padding:12px;--t:min((100dvh - 164px)/4,25vw)}#pick{order:1;flex:1 0 100%;margin:0;font-size:15px}#go{margin-left:auto}
@@ -185,7 +185,7 @@ function engine(H=8){
 </script>
 <script src="bots.js?v=5"></script>
 <script src="boards.js?v=5"></script>
-<script src="pieces.js?v=5"></script>
+<script src="pieces.js?v=6"></script>
 <script src="chat.js?v=5"></script>
 <script>
 {
@@ -264,7 +264,7 @@ function engineMove(){const id=++job,list=mv.slice();busy=true;render();
   inTime(wake(),30000).then(best=>inTime(best(list),15000)).then(u=>{if(id!==job)return;busy=false;
     const m=legal.find(m=>sqName(m.f)+sqName(m.t)+' nbrq'.charAt(m.p-1).trim()===u);if(!m)throw'illegal';play(m.f,m.t,m.p)})
   .catch(()=>{if(id===job)ask(E.strength(MASTER),m=>play(m.f,m.t,m.p))})}
-function next(){if(over||human())return;if(bot===MASTER&&!mod)engineMove();else ask(E.strength(bot),m=>play(m.f,m.t,m.p))}
+function next(){if(over||human())return;if(bot===MASTER&&H===8)engineMove();else ask(E.strength(bot),m=>play(m.f,m.t,m.p))}
 function attempt(f,t,slide){const o=legal.filter(m=>m.f===f&&m.t===t);if(!o.length)return false;
   if(o.length===1){play(f,t,o[0].p,slide);return true}
   const at=job;$('promo').innerHTML=[5,4,3,2].map(p=>`<button data-p="${p}" aria-label="${NAMES[p]}">${piece(p*E.side)}</button>`).join('');$('promo').hidden=false;$('promo').firstChild.focus();
@@ -311,11 +311,12 @@ const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),document.queryS
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t,H))};
 // Open a board against bot i, picking up an unfinished game with it.
-// A mod changes the board: 'long' is long chess, the usual pieces and rules on a board 8 wide and 16 long.
-// Stockfish only knows the normal board, so with a mod Gilad The Master uses the built-in search.
+// 'long' is the usual pieces and rules on a board 8 wide and 16 long; 'animal' is normal chess with animals for pieces.
+// Stockfish only knows the normal board, so in long chess Gilad The Master uses the built-in search.
+const MODS={animal:'Animal Chess',long:'Long Chess'};
 const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[H];$('play').classList.toggle('long',H>8);$('leave').textContent=m?'Mods':'All bots'};
-function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', Long Chess':''}`;if(i===MASTER&&!m)wake().catch(()=>{});
-  dress(Math.min(i/6|0,THEMES.length-1));show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);next()}
+function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&H===8)wake().catch(()=>{});
+  dress(Math.min(i/6|0,THEMES.length-1));if(m==='animal')set=9;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode}
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot,d.mod)}
@@ -326,10 +327,10 @@ $('grid').innerHTML=tiles;
 $('grid').onclick=e=>{const k=e.target.closest('button');if(k)enter(+k.dataset.i)};
 $('start1').onclick=()=>show($('squares'));$('back').onclick=()=>show($('lobby'));
 // Mods screen: choose one bot and one mod, then Play. Squares without a name are for mods still to come.
-$('tiles').innerHTML=['','long','',''].map((m,i)=>`<button class="mod" ${m?`data-m="${m}" aria-pressed="false"`:''} aria-label="${m?'Long Chess':'Empty square '+(i+1)}">${m?'<span>Long<br>Chess</span>':''}</button>`).join('')+`<div id="rivals" class="grid">${tiles}</div>`;
+$('tiles').innerHTML=['animal','long','',''].map((m,i)=>`<button class="mod" ${m?`data-m="${m}" aria-pressed="false"`:''} aria-label="${MODS[m]||'Empty square '+(i+1)}">${m?`<span>${MODS[m].replace(' ','<br>')}</span>`:''}</button>`).join('')+`<div id="rivals" class="grid">${tiles}</div>`;
 let rival=-1,want='';
 const choose=()=>{for(const k of $('tiles').querySelectorAll('[data-i],[data-m]'))k.setAttribute('aria-pressed',k.dataset.m?k.dataset.m===want:+k.dataset.i===rival);
-  $('go').disabled=rival<0||!want;$('pick').textContent=rival<0?want?'Now pick a bot':'Pick a bot and a mod':BOTS[rival][0]+(want?', Long Chess':'. Now pick a mod')};
+  $('go').disabled=rival<0||!want;$('pick').textContent=rival<0?want?'Now pick a bot':'Pick a bot and a mod':BOTS[rival][0]+(want?', '+MODS[want]:'. Now pick a mod')};
 $('tiles').onclick=e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.i)rival=+k.dataset.i;else if(k.dataset.m)want=want===k.dataset.m?'':k.dataset.m;choose()};
 $('go').onclick=()=>enter(rival,want);choose();
 $('start2').onclick=()=>show($('mods'));$('home').onclick=()=>show($('lobby'));
