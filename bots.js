@@ -1,4 +1,4 @@
-// The 54 bots, easiest first: six per theme. Portraits are flat cartoon busts in a 100x100 box. People face forward, lit from the left; the left half of a face is drawn once and mirrored.
+// The 56 bots, easiest first: six per theme, then two more grandmasters. Portraits are flat cartoon busts in a 100x100 box. People face forward, lit from the left; the left half of a face is drawn once and mirrored.
 const {BOTS,THEMES,face}=(()=>{
 const THEMES=['Fantasy','Vampire','Christmas','Medieval','Robotic','Living objects','Ocean','Anime','Grandmasters'].map(t=>[t]);
 // name|what it is|base|skin|hair|hairstyle|iris|expression|beard|clothes|extras
@@ -55,7 +55,9 @@ Vishy|Viswanathan Anand|m|#b08060|#1d1614|S|#3a2010|s||#4a4650|openshirt,specs
 Garry|Garry Kasparov|m|#dda880|#a3a19e|R|#5a6a5a|n||#27467e|bluesuit
 Levy|Levy Rozman of GothamChess|m|#f0c09c|#3a241a|V|#5a4024|s|f|#8a1f3f|floral,specs
 Hikaru|Hikaru Nakamura|m|#e8b88e|#1c1615|H|#3a2014|s|k|#3a4252|orangeshirt
-Magnus|Magnus Carlsen|m|#f2c4a2|#94673c|Q|#5a8098|s|s|#363b48|blazer`.split('\n').map(l=>l.split('|'));
+Magnus|Magnus Carlsen|m|#f2c4a2|#94673c|Q|#5a8098|s|s|#363b48|blazer
+Gilad The Master|grandmaster|m|#e6b08a|#2a1a14|S|#4f8a5a|s|s|#1f3f8a|suit,medal,crown
+Malcolm|chess engine|m|#efc9ae|#e4e8ee|Q|#19c8f5|n||#20283a|blazer,panels,headset`.split('\n').map(l=>l.split('|'));
 
 const K='#2a1712';
 const G=(d,g,o=1)=>`<path d="${d}" fill="url(#${g})" opacity="${o}"/>`;
