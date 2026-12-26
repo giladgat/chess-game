@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Red table chess</title>
-<meta name="claude:search" content="A chess game against 56 illustrated bots in nine themes: fantasy, vampire, Christmas, medieval, robotic, living objects, ocean, anime and grandmasters. They get harder from top to bottom. Pick a flat cartoon portrait from the grid to play it on a board and with a chess set drawn to match its theme, by drag or tap, as White or Black, with hints, undo and a move list. Each bot chats in its own voice during the game. Also known as: chess vs computer, chess bots, bot ladder.">
+<meta name="claude:search" content="A chess game against 55 illustrated bots in nine themes: fantasy, vampire, Christmas, medieval, robotic, living objects, ocean, anime and grandmasters. They get harder from top to bottom. Pick a flat cartoon portrait from the grid to play it on a board and with a chess set drawn to match its theme, by drag or tap, as White or Black, with hints, undo and a move list. Each bot chats in its own voice during the game. Also known as: chess vs computer, chess bots, bot ladder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600&display=swap">
 <style>
@@ -72,11 +72,11 @@ main[hidden],#lobby[hidden],#squares[hidden]{display:none}
 #lobby nav span{display:block;letter-spacing:.06em;margin-right:-.06em;transform:translateY(-.05em) scaleX(1.72)}
 #rank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:14px solid var(--deep)}
 #rank span{aspect-ratio:1;padding:6%;background:var(--dark)}#rank span:nth-child(even){background:var(--light)}#rank svg{display:block;width:100%}
-/* The two extra grandmasters sit centred on a row of their own, twice as wide. */
-#grid [data-i="54"]{grid-column:2/4}#grid [data-i="55"]{grid-column:4/6}
+/* Gilad The Master sits centred on a row of his own, twice as wide. */
+#grid [data-i="54"]{grid-column:3/5}
 </style></head><body>
 <section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2" aria-label="Blank button 2"></button></nav></div><div id="rank" style="padding:0"></div></section>
-<section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Malcolm’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
+<section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <main hidden>
 <div id="foe"><button id="leave">All bots</button><span id="pic"></span><div><h1 id="name"></h1><p id="rung"></p></div><div id="say" class="off" aria-live="polite"></div></div>
 <div id="play"><div class="side" id="top"></div><div id="board"><div id="promo" role="dialog" aria-label="Choose a promotion piece" hidden></div></div><div class="side" id="bottom"></div></div>
@@ -154,7 +154,7 @@ function engine(){
     let any=false;for(const m of order(gen())){make(m);if(!ok()){undo();continue}any=true;const s=-search(d-1,-be,-al,ply+1);undo();
       if(s>al){al=s;if(s>=be){if(!m.c)hist[m.f*128+m.t]+=d*d;return s}}}
     return any?al:chk?ply-1e5:0}
-  // Bot i of 0..54 (Malcolm, 55, plays Stockfish's moves and only falls back on this): fewer random moves, then less misjudgement, deeper search, and from 40 on only more thinking time.
+  // Bot i of 0..53 (Gilad The Master, 54, plays Stockfish's moves and only falls back on this): fewer random moves, then less misjudgement, deeper search, and from 40 on only more thinking time.
   const strength=i=>({max:i<12?1:i<24?2:i<40?3:30,ms:i<40?2500:300*1.2**(i-40),noise:i<40?220*(1-i/40)**2:0,slip:Math.max(0,.85-.04*i)});
   function think({max,ms,noise,slip},seen){
     const from=log.length;stop=Date.now()+ms;hist.fill(0);let root=order(legal()),best=root[0];
@@ -229,9 +229,9 @@ function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);prev=nu
 function ask(how,done){const id=++job,at=Date.now();busy=true;render();
   worker.onmessage=({data})=>{if(data.id===id)setTimeout(()=>{if(id!==job)return;busy=false;done(data.m)},Math.max(0,450-(Date.now()-at)))};
   worker.postMessage({id,mv,how})}
-// Malcolm's moves come from Stockfish 18, about 7 MB, loaded the first time he is opened. fish is a promise of a function
+// Gilad The Master's moves come from Stockfish 18, about 7 MB, loaded the first time he is opened. fish is a promise of a function
 // from a list of moves to Stockfish's best one. If it can't load, he plays with the built-in search until it can.
-const MALCOLM=55,SF='https://unpkg.com/stockfish@18.0.5/bin/stockfish-18-lite-single.';
+const MASTER=54,SF='https://unpkg.com/stockfish@18.0.5/bin/stockfish-18-lite-single.';
 let fish=null;
 const inTime=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms,'slow'))]);
 function wake(){return fish??=new Promise((ok,no)=>{
@@ -244,8 +244,8 @@ function wake(){return fish??=new Promise((ok,no)=>{
 function engineMove(){const id=++job,list=mv.slice();busy=true;render();
   inTime(wake(),30000).then(best=>inTime(best(list),15000)).then(u=>{if(id!==job)return;busy=false;
     const m=legal.find(m=>sqName(m.f)+sqName(m.t)+' nbrq'.charAt(m.p-1).trim()===u);if(!m)throw'illegal';play(m.f,m.t,m.p)})
-  .catch(()=>{if(id===job)ask(E.strength(MALCOLM),m=>play(m.f,m.t,m.p))})}
-function next(){if(over||human())return;if(bot===MALCOLM)engineMove();else ask(E.strength(bot),m=>play(m.f,m.t,m.p))}
+  .catch(()=>{if(id===job)ask(E.strength(MASTER),m=>play(m.f,m.t,m.p))})}
+function next(){if(over||human())return;if(bot===MASTER)engineMove();else ask(E.strength(bot),m=>play(m.f,m.t,m.p))}
 function attempt(f,t,slide){const o=legal.filter(m=>m.f===f&&m.t===t);if(!o.length)return false;
   if(o.length===1){play(f,t,o[0].p,slide);return true}
   const at=job;$('promo').innerHTML=[5,4,3,2].map(p=>`<button data-p="${p}" aria-label="${NAMES[p]}">${piece(p*E.side)}</button>`).join('');$('promo').hidden=false;$('promo').firstChild.focus();
@@ -292,7 +292,7 @@ const show=id=>{for(const e of[$('lobby'),$('squares'),document.querySelector('m
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t))};
 // Open a board against bot i, picking up an unfinished game with it.
-function enter(i){bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}`;if(i===MALCOLM)wake().catch(()=>{});
+function enter(i){bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}`;if(i===MASTER)wake().catch(()=>{});
   dress(Math.min(i/6|0,THEMES.length-1));show(document.querySelector('main'));layout();rebuild(games[i]);if(over)rebuild([]);render();said=new Set;say([0],true);next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode}
