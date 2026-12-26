@@ -52,7 +52,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 #moves li{display:grid;grid-template-columns:2.5em 1fr 1fr}#moves li>:first-child{opacity:.75}
 #moves .now{color:var(--gold);font-weight:600}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px}aside{padding-top:40px}#moves{flex:1 1 200px;height:0;min-height:200px}}
-main[hidden],#lobby[hidden],#squares[hidden]{display:none}
+main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 #squares{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:16px;padding:16px}#back{width:auto}
 #grid{align-self:center;justify-self:center;width:min(100%,960px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
 #grid button{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:4px;overflow:hidden;color:#2a0a0e;font-size:13px;line-height:1}
@@ -75,9 +75,15 @@ main[hidden],#lobby[hidden],#squares[hidden]{display:none}
 #rank span{aspect-ratio:1;padding:6%;background:var(--dark)}#rank span:nth-child(even){background:var(--light)}#rank svg{display:block;width:100%}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
 #grid [data-i="54"]{grid-column:3/5}
+/* Mods screen: four empty squares, two by two, as large as fits. */
+#mods{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:16px;padding:16px}
+#mods header{display:flex;align-items:center;gap:20px}#mods h1{font-size:32px}#mods header button{width:auto}
+#tiles{place-self:center;width:min(100%,560px,calc(100dvh - 110px));display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2.5vw,18px)}
+#tiles button{aspect-ratio:1;min-height:0;background:var(--light);border-radius:8px}
 </style></head><body>
 <section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3" aria-label="Blank button 3"></button></nav></div><div id="rank" style="padding:0"></div></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
+<section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1></header><div id="tiles"></div></section>
 <main hidden>
 <div id="foe"><button id="leave">All bots</button><span id="pic"></span><div><h1 id="name"></h1><p id="rung"></p></div><div id="say" class="off" aria-live="polite"></div></div>
 <div id="play"><div class="side" id="top"></div><div id="board"><div id="promo" role="dialog" aria-label="Choose a promotion piece" hidden></div></div><div class="side" id="bottom"></div></div>
@@ -289,7 +295,7 @@ $('undo').onclick=()=>{if(!mv.length&&prev){const p=prev;prev=null;rebuild(p)}el
 $('hint').onclick=()=>ask({max:30,ms:1800,noise:0,slip:0},m=>{hint=m;sel=-1;render();$('status').textContent=`Try ${sqName(m.f)} to ${sqName(m.t)}`});
 $('flip').onclick=()=>{if($('flag'))return;flip=!flip;layout();render()};
 $('mode').onchange=()=>{job++;furl();busy=false;sel=-1;hint=null;$('promo').hidden=true;if(mode()){flip=mode()<0;layout()}render();next()};
-const show=id=>{for(const e of[$('lobby'),$('squares'),document.querySelector('main')])e.hidden=e!==id;scrollTo(0,0)};
+const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),document.querySelector('main')])e.hidden=e!==id;scrollTo(0,0)};
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t))};
 // Open a board against bot i, picking up an unfinished game with it.
@@ -299,10 +305,12 @@ function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-
   if(d?.games){games=d.games;$('mode').value=d.mode}
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot)}
 const hot=window.claude?.hot;hot?.snapshot?.(state);
-// Start screen: #start1 opens the page of bots, #start2 and #start3 do nothing yet.
+// Start screen: #start1 opens the page of bots, #start2 opens the mods, #start3 does nothing yet.
 $('grid').innerHTML=BOTS.map((b,i)=>`${i%6||i>53?'':`<h2>${THEMES[i/6][0]}</h2>`}<button data-i="${i}" aria-label="${b[0]}, ${b[1]}, bot ${i+1} of ${BOTS.length}" title="${b[0]}, ${b[1]}">${face(i)}<span>${b[0]}</span></button>`).join('');
 $('grid').onclick=e=>{const k=e.target.closest('button');if(k)enter(+k.dataset.i)};
 $('start1').onclick=()=>show($('squares'));$('back').onclick=()=>show($('lobby'));
+$('tiles').innerHTML=[1,2,3,4].map(n=>`<button data-n="${n}" aria-label="Empty square ${n}"></button>`).join('');
+$('start2').onclick=()=>show($('mods'));$('home').onclick=()=>show($('lobby'));
 const exit=to=>{furl();quiet();dress();open=false;job++;busy=false;show(to)};
 $('leave').onclick=()=>{exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
 $('rank').innerHTML=[4,2,3,5,6,3,2,4].map(p=>`<span>${piece(p)}</span>`).join('');
