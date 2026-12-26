@@ -108,9 +108,10 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 <script>
 // Rules and search. Self-contained, because its source is also run inside a Web Worker.
 // H is the number of ranks: 8, or 16 for long chess. Squares are rank*16+file, and s&OFF is non-zero off the board. Pieces: 1 pawn 2 knight 3 bishop 4 rook 5 queen 6 king; negative = black.
-function engine(H=8){
-  const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,320,330,500,900,0];
-  const N=[14,18,31,33,-14,-18,-31,-33],D=[15,17,-15,-17],R=[1,-1,16,-16],Q=[...D,...R];
+// kraken: the knight can also step one square in any direction, as in Animal Chess.
+function engine(H=8,kraken=false){
+  const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,kraken?700:320,330,500,900,0];
+  const N=[14,18,31,33,-14,-18,-31,-33],D=[15,17,-15,-17],R=[1,-1,16,-16],Q=[...D,...R],LEAP=kraken?[...N,...Q]:N;
   const MASK={0:13,4:12,7:14,[T]:7,[T+4]:3,[T+7]:11};
   let side=1,cr=15,ep=-1,half=0,log=[];
   function load(fen=`rnbqkbnr/pppppppp/${'8/'.repeat(H-4)}PPPPPPPP/RNBQKBNR w KQkq - 0 1`){
@@ -121,7 +122,7 @@ function engine(H=8){
     ep=p[3]==='-'?-1:(p[3][1]-1)*16+p[3].charCodeAt(0)-97;half=+p[4]||0}
   function attacked(s,by){
     for(const d of[15,17]){const f=s-by*d;if(!(f&OFF)&&b[f]===by)return true}
-    for(const d of N)if(!((s+d)&OFF)&&b[s+d]===2*by)return true;
+    for(const d of LEAP)if(!((s+d)&OFF)&&b[s+d]===2*by)return true;
     for(let i=0;i<8;i++){let t=s+Q[i],n=1;while(!(t&OFF)){const p=b[t]*by;
       if(p){if(p===5||p===(i<4?3:4)||(n===1&&p===6))return true;break}t+=Q[i];n++}}
     return false}
@@ -131,7 +132,7 @@ function engine(H=8){
       if(p===1){const r=side>0?s>>4:H-1-(s>>4),put=(t,x)=>{if(r===H-2)for(const q of caps?[5]:[5,4,3,2])add(s,t,0,q);else add(s,t,x)};
         const u=s+16*side;if(!b[u]&&(!caps||r===H-2)){put(u,0);if(r===1&&!b[u+16*side])add(s,u+16*side,3)}
         for(const d of[u-1,u+1])if(!(d&OFF)){if(b[d]*side<0)put(d,0);else if(d===ep)add(s,d,1)}continue}
-      for(const d of p===2?N:p===3?D:p===4?R:Q){let t=s+d;while(!(t&OFF)){const q=b[t]*side;
+      for(const d of p===2?LEAP:p===3?D:p===4?R:Q){let t=s+d;while(!(t&OFF)){const q=b[t]*side;
         if(q>0)break;if(q||!caps)add(s,t);if(q||p===2||p===6)break;t+=d}}
       if(p===6&&!caps){const k=side>0?1:4;
         if(cr&k&&!b[s+1]&&!b[s+2]&&!inCheck()&&!attacked(s+1,-side))add(s,s+2,2);
@@ -185,11 +186,11 @@ function engine(H=8){
 </script>
 <script src="bots.js?v=5"></script>
 <script src="boards.js?v=5"></script>
-<script src="pieces.js?v=6"></script>
+<script src="pieces.js?v=7"></script>
 <script src="chat.js?v=5"></script>
 <script>
 {
-const $=i=>document.getElementById(i),BOARD={8:engine(),16:engine(16)},VALUE=[0,1,3,3,5,9,0],NAMES=['','pawn','knight','bishop','rook','queen','king'];
+const $=i=>document.getElementById(i),BOARD={'':engine(),long:engine(16),animal:engine(8,true)},VALUE=[0,1,3,3,5,9,0],NAMES=['','pawn','knight','bishop','rook','queen','king'];
 const SHAPE=['',
  '<path d="M18.5 19h8q0 8 5.5 14h-19q5.500-6 5.500-14z"/><circle cx="22.500" cy="13.500" r="6"/><path d="M16 19.500h13"/>',
  '<path d="M13.500 33q-.5-7 8-13-4 1-7 4.500-3 1.500-5.500-2 .5-5 5-9.500l1.500-6.500 4 3.200q13 .3 14 13.300.4 6-1 10z"/><path d="M24 13.500q5 3 5 11" fill="none"/><circle cx="18" cy="14.500" r="1" class="dot"/>',
@@ -197,12 +198,12 @@ const SHAPE=['',
  '<path d="M11.500 8.500h5.500v3.500h3v-3.500h5v3.500h3v-3.500h5.500v8.500l-4 3 1.500 13h-17l1.500-13-4-3z"/><path d="M15.500 20h14"/>',
  '<path d="M7.500 14l6.500 8 1-12 5.500 11 2-13 2 13 5.500-11 1 12 6.500-8-5 19h-20z"/><circle cx="7.500" cy="13" r="2.200"/><circle cx="15" cy="9" r="2.200"/><circle cx="22.500" cy="7" r="2.200"/><circle cx="30" cy="9" r="2.200"/><circle cx="37.500" cy="13" r="2.200"/><path d="M13 29h19"/>',
  '<path d="M22.500 11q5 1 4 7 4.500-4 9-1.500 5 4 0 11l-3 5.500h-20l-3-5.500q-5-7 0-11 4.500-2.500 9 1.500-1-6 4-7z"/><path d="M22.500 3.500v8M18.800 6.800h7.400" class="cross"/><path d="M22.500 18v11M12.500 29h20"/>'];
-let H=8,E=BOARD[8]; // ranks on the board in play, and its rules
+let H=8,E=BOARD['']; // ranks on the board in play, and the rules of the mod in play
 let set=-1; // the theme whose chess set is in play, or -1 for the plain one
 const piece=p=>{if(set>=0)return themedPiece(p,set);const w=p>0,a=Math.abs(p);return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fffaf0':'#2b2026'}" stroke="${w?'#3a2024':'#0d080a'}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><g ${w?'':'style="stroke:#e9cdb4;stroke-width:1.1"'}>${SHAPE[a].replace('class="dot"',`fill="${w?'#3a2024':'#e9cdb4'}"`)}<path d="M10 39.500v-3q0-3.500 4-3.500h17q4 0 4 3.500v3z"/></g></svg>`};
 const sqName=s=>'abcdefgh'[s&7]+((s>>4)+1);
 let mv=[],prev=null,made=[],sans=[],seen={},legal=[],sel=-1,flip=false,hint=null,over='',job=0,busy=false,drag=null,sq={},bot=0,mod='',games={},open=false;
-const worker=new Worker(URL.createObjectURL(new Blob([`const B={8:(${engine})(),16:(${engine})(16)};onmessage=({data:d})=>{const E=B[d.h];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
+const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
 const mode=()=>+$('mode').value,human=()=>!over&&(!mode()||E.side===mode());
 const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1});
 
@@ -215,7 +216,7 @@ function san(m){const p=Math.abs(E.b[m.f]);let s;
 function apply(f,t,p){const m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);if(!m)return false;
   sans.push(san(m));E.make(m);made.push(m);const k=E.key();seen[k]=(seen[k]||0)+1;legal=E.legal();
   const left=[...E.b].map((q,s)=>[Math.abs(q),s]).filter(q=>q[0]&&q[0]<6),bishops=left.every(q=>q[0]===3)&&new Set(left.map(q=>(q[1]+(q[1]>>4))&1)).size<2;
-  over=!legal.length?(E.inCheck()?`Checkmate. ${E.side>0?'Black':'White'} wins`:'Draw by stalemate'):seen[k]>2?'Draw by repetition':E.half>=100?'Draw by the 50-move rule':!left.length||bishops||(left.length===1&&left[0][0]===2)?'Draw. Neither side can mate':'';
+  over=!legal.length?(E.inCheck()?`Checkmate. ${E.side>0?'Black':'White'} wins`:'Draw by stalemate'):seen[k]>2?'Draw by repetition':E.half>=100?'Draw by the 50-move rule':!left.length||bishops||(left.length===1&&left[0][0]===2&&mod!=='animal')?'Draw. Neither side can mate':'';
   return true}
 // The ending plays after a mating move, then opens the start screen. Undo, New game or leaving bumps job, which calls it off.
 function furl(){$('flag')?.remove();document.querySelector('.mated')?.classList.remove('mated')}
@@ -247,7 +248,7 @@ function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);prev=nu
   if(over.startsWith('Checkmate'))finale();else next()}
 function ask(how,done){const id=++job,at=Date.now();busy=true;render();
   worker.onmessage=({data})=>{if(data.id===id)setTimeout(()=>{if(id!==job)return;busy=false;done(data.m)},Math.max(0,450-(Date.now()-at)))};
-  worker.postMessage({id,mv,how,h:H})}
+  worker.postMessage({id,mv,how,mod})}
 // Gilad The Master's moves come from Stockfish 18, about 7 MB, loaded the first time he is opened. fish is a promise of a function
 // from a list of moves to Stockfish's best one. If it can't load, he plays with the built-in search until it can.
 const MASTER=54,SF='https://unpkg.com/stockfish@18.0.5/bin/stockfish-18-lite-single.';
@@ -264,7 +265,7 @@ function engineMove(){const id=++job,list=mv.slice();busy=true;render();
   inTime(wake(),30000).then(best=>inTime(best(list),15000)).then(u=>{if(id!==job)return;busy=false;
     const m=legal.find(m=>sqName(m.f)+sqName(m.t)+' nbrq'.charAt(m.p-1).trim()===u);if(!m)throw'illegal';play(m.f,m.t,m.p)})
   .catch(()=>{if(id===job)ask(E.strength(MASTER),m=>play(m.f,m.t,m.p))})}
-function next(){if(over||human())return;if(bot===MASTER&&H===8)engineMove();else ask(E.strength(bot),m=>play(m.f,m.t,m.p))}
+function next(){if(over||human())return;if(bot===MASTER&&!mod)engineMove();else ask(E.strength(bot),m=>play(m.f,m.t,m.p))}
 function attempt(f,t,slide){const o=legal.filter(m=>m.f===f&&m.t===t);if(!o.length)return false;
   if(o.length===1){play(f,t,o[0].p,slide);return true}
   const at=job;$('promo').innerHTML=[5,4,3,2].map(p=>`<button data-p="${p}" aria-label="${NAMES[p]}">${piece(p*E.side)}</button>`).join('');$('promo').hidden=false;$('promo').firstChild.focus();
@@ -278,10 +279,10 @@ function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f
   for(const s in sq){const e=sq[s],p=E.b[s],n=+s,t=to.find(m=>m.t===n);
     e.className=[e.base,last&&(last.f===n||last.t===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&'cap',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
     if(e.p!==p){e.innerHTML=e.lab+(p?piece(p):'');e.p=p}
-    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+NAMES[Math.abs(p)]:'empty'}${t?', legal move':''}`)}
+    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+(mod==='animal'&&Math.abs(p)===2?'kraken horse':NAMES[Math.abs(p)]):'empty'}${t?', legal move':''}`)}
   const who=E.side>0?'White':'Black';
   $('status').textContent=over||(busy&&!human()?BOTS[bot][0]+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':''));
-  const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*VALUE[Math.abs(p)],0);
+  const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*(mod==='animal'&&Math.abs(p)===2?7:VALUE[Math.abs(p)]),0);
   for(const[id,c]of[['top',flip?1:-1],['bottom',flip?-1:1]])$(id).innerHTML=`<b>${c>0?'White':'Black'}${mode()?c===mode()?' (you)':` (${BOTS[bot][0]})`:''}</b>`+made.filter(m=>m.c*c<0).map(m=>m.c).sort((x,y)=>Math.abs(y)-Math.abs(x)).map(piece).join('')+(lead*c>0?`<i>+${lead*c}</i>`:'');
   let h='';for(let i=0;i<sans.length;i+=2)h+=`<li><span>${i/2+1}.</span>${[i,i+1].map(j=>`<span class="${j===sans.length-1?'now':''}">${sans[j]||''}</span>`).join('')}</li>`;
   $('moves').innerHTML=h||'<li style="display:block">Moves appear here</li>';$('moves').scrollTop=1e6;
@@ -311,11 +312,12 @@ const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),document.queryS
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t,H))};
 // Open a board against bot i, picking up an unfinished game with it.
-// 'long' is the usual pieces and rules on a board 8 wide and 16 long; 'animal' is normal chess with animals for pieces.
-// Stockfish only knows the normal board, so in long chess Gilad The Master uses the built-in search.
+// 'long' is the usual pieces and rules on a board 8 wide and 16 long; 'animal' has animals for pieces, and its
+// knight is a kraken-headed horse that jumps like a knight or steps one square any way.
+// Stockfish only knows normal chess, so with a mod Gilad The Master uses the built-in search.
 const MODS={animal:'Animal Chess',long:'Long Chess'};
-const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[H];$('play').classList.toggle('long',H>8);$('leave').textContent=m?'Mods':'All bots'};
-function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&H===8)wake().catch(()=>{});
+const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[m];$('play').classList.toggle('long',H>8);$('leave').textContent=m?'Mods':'All bots'};
+function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&!m)wake().catch(()=>{});
   dress(Math.min(i/6|0,THEMES.length-1));if(m==='animal')set=9;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode}
