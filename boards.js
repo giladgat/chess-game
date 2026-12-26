@@ -53,7 +53,9 @@ const ART=[
  {defs:grad('a','#f7e0b6','#e4c08a')+grad('b','#b87a4a','#8f5530')+grad('f','#6d3f22','#331a0c'),
   frame:R(0,0,100,100,'url(#b-f)')+sides(L('M0 .9q30 .6 50 0t50 .2M5 2.900q30-.4 60 .1t30-.2','#1f0e06',.2,.5))+R(1.750,1.750,96.500,96.500,'none',.5,'stroke="#f0c75a" stroke-width=".35"')+R(3.500,3.500,93,93,'#f0c75a')+R(3.750,3.750,92.500,92.500,'#2a140a')+sides(P('M2.500.5L4.500 2.500 2.500 4.500.5 2.500z','#f0c75a')+P('M2.500 1.300L3.700 2.500 2.500 3.700 1.300 2.500z','#5a3018')),
   sq:(d,r,c,n)=>{const k=d?'#5a2e14':'#b07e42',y=n*3;return R(0,0,10,10,`url(#b-${d?'b':'a'})`)+`<g ${(r+c*2)%3?'':'transform="rotate(180 5 5)"'}>`+L(`M0 ${1+y*.3}q4 ${.5+n} 10 0M0 ${3+y*.3}q5 ${1+n} 10 .3M0 ${8.700-y*.2}q5-${.6+n} 10-.2`,k,.18,.55)+(n>.72?`<ellipse cx="6" cy="6" rx="1.500" ry=".7" fill="none" stroke="${k}" stroke-width=".2" opacity=".6"/><ellipse cx="6" cy="6" rx=".7" ry=".3" fill="${k}" opacity=".5"/>`:L(`M0 ${5.500+n}q5 ${n} 10-.4`,k,.18,.5))+'</g>'}}];
-const boardArt=t=>{const a=ART[t];let s='';
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const n=(Math.sin((r*8+c+1)*12.9898+t*7)*43758.5453%1+1)%1;s+=`<svg x="${4+c*11.5}" y="${4+r*11.5}" width="11.5" height="11.5" viewBox="0 0 10 10">${a.sq((r+c)%2===1,r,c,n)}</svg>`}
-  return`<svg id="art" viewBox="0 0 100 100" aria-hidden="true"><defs>${a.defs}<clipPath id="b-ring"><path clip-rule="evenodd" d="M0 0h100v100H0zM3.500 3.500v93h93v-93z"/></clipPath></defs>${a.frame+s}</svg>`};
+// rows is 8, or 16 for long chess: there the frame is its top half, two slices of its side and its bottom half, stacked.
+const boardArt=(t,rows=8)=>{const a=ART[t];let s='';
+  const tall=8+rows*11.5,part=(y,from,h)=>`<svg y="${y}" width="100" height="${h}" viewBox="0 ${from} 100 ${h}">${a.frame}</svg>`,frame=rows===8?a.frame:part(0,0,50)+part(50,27,46)+part(96,27,46)+part(142,50,50);
+  for(let r=0;r<rows;r++)for(let c=0;c<8;c++){const n=(Math.sin((r*8+c+1)*12.9898+t*7)*43758.5453%1+1)%1;s+=`<svg x="${4+c*11.5}" y="${4+r*11.5}" width="11.5" height="11.5" viewBox="0 0 10 10">${a.sq((r+c)%2===1,r,c,n)}</svg>`}
+  return`<svg id="art" viewBox="0 0 100 ${tall}" aria-hidden="true"><defs>${a.defs}<clipPath id="b-ring"><path clip-rule="evenodd" d="M0 0h100v100H0zM3.500 3.500v93h93v-93z"/></clipPath></defs>${frame+s}</svg>`};
 return{BOARDS,boardArt}})();
