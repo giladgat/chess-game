@@ -75,7 +75,7 @@ main[hidden],#lobby[hidden],#squares[hidden]{display:none}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
 #grid [data-i="54"]{grid-column:3/5}
 </style></head><body>
-<section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2" aria-label="Blank button 2"></button></nav></div><div id="rank" style="padding:0"></div></section>
+<section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2" aria-label="Blank button 2"></button><button id="start3" aria-label="Blank button 3"></button></nav></div><div id="rank" style="padding:0"></div></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <main hidden>
 <div id="foe"><button id="leave">All bots</button><span id="pic"></span><div><h1 id="name"></h1><p id="rung"></p></div><div id="say" class="off" aria-live="polite"></div></div>
@@ -298,7 +298,7 @@ function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-
   if(d?.games){games=d.games;$('mode').value=d.mode}
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot)}
 const hot=window.claude?.hot;hot?.snapshot?.(state);
-// Start screen: #start1 opens the page of bots, #start2 does nothing yet.
+// Start screen: #start1 opens the page of bots, #start2 and #start3 do nothing yet.
 $('grid').innerHTML=BOTS.map((b,i)=>`${i%6||i>53?'':`<h2>${THEMES[i/6][0]}</h2>`}<button data-i="${i}" aria-label="${b[0]}, ${b[1]}, bot ${i+1} of ${BOTS.length}" title="${b[0]}, ${b[1]}">${face(i)}<span>${b[0]}</span></button>`).join('');
 $('grid').onclick=e=>{const k=e.target.closest('button');if(k)enter(+k.dataset.i)};
 $('start1').onclick=()=>show($('squares'));$('back').onclick=()=>show($('lobby'));
