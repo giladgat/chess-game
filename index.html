@@ -74,16 +74,18 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 #rank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:14px solid var(--deep)}
 #rank span{aspect-ratio:1;padding:6%;background:var(--dark)}#rank span:nth-child(even){background:var(--light)}#rank svg{display:block;width:100%}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
-/* Mods screen: the four squares side by side, and under them a smaller scroller with the bots. */
-#mods{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;padding:16px;--t:min((100vw - 80px)/4,27dvh,220px)}
+/* Mods screen: the four squares in a line down the left, and a scroller with the bots on the right. */
+#mods{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;padding:16px;--t:min((100dvh - 128px)/4,200px)}
 #mods header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}#mods h1{font-size:32px}#mods header button{width:auto}#pick{margin:0 0 0 auto}
 #go{background:var(--gold);color:#2a0a0e;padding:0 28px}
-#tiles{display:grid;grid-template:auto minmax(0,1fr)/repeat(4,var(--t));justify-content:center;gap:20px 12px}
+#tiles{display:grid;grid-template:repeat(4,var(--t))/var(--t) minmax(0,600px);place-content:start center;gap:12px 24px}
 .mod{width:var(--t);aspect-ratio:1;min-height:0;background:var(--light);border-radius:8px;padding:0;container-type:inline-size;color:var(--bg)}
 .mod span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}
-#rivals{grid-column:1/-1;align-self:start;justify-self:center;width:min(100%,600px);max-height:min(100%,62dvh);overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start;padding:12px;border-radius:10px;background:var(--deep)}#rivals h2:first-child{margin-top:0}
+#rivals{grid-area:1/2/-1/3;align-self:stretch;width:100%;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start;padding:12px;border-radius:10px;background:var(--deep)}#rivals h2:first-child{margin-top:0}
 #mods [aria-pressed=true]{outline:4px solid var(--gold);outline-offset:0}#rivals [aria-pressed=true]{background:var(--gold)}
-@media(max-width:700px){#mods{gap:12px;padding:12px;--t:min((100vw - 48px)/4,27dvh)}#pick{order:1;flex:1 0 100%;margin:0;font-size:15px}#go{margin-left:auto}#tiles{gap:16px 8px}#rivals{padding:10px 8px}}
+@media(max-width:700px){#mods{gap:12px;padding:12px;--t:min((100dvh - 164px)/4,25vw)}#pick{order:1;flex:1 0 100%;margin:0;font-size:15px}#go{margin-left:auto}
+/* The scroller is narrow here, so three bots to a row; it runs to the bottom of the screen. */
+#tiles{grid-template:repeat(4,var(--t)) minmax(0,1fr)/var(--t) minmax(0,1fr);place-content:stretch;gap:10px}#rivals{padding:10px 8px;grid-template-columns:repeat(3,minmax(0,1fr))}#rivals [data-i="54"]{grid-column:1/-1;justify-self:center;width:60%}}
 /* Long chess: half as wide as it is tall, with row numbers and column letters on the frame. */
 #play.long{max-width:clamp(320px,calc((100dvh - 240px)/2),520px)}@media(max-width:700px){#play.long{max-width:440px}}
 .long .sq span{color:#fff;font-size:11px;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}.long .sq .r{left:auto;right:calc(100% + 1px);top:50%;transform:translateY(-50%);letter-spacing:-.5px}.long .sq .f{right:50%;bottom:auto;top:calc(100% + 1px);transform:translateX(50%)}
