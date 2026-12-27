@@ -29,6 +29,7 @@ h1{font-size:40px}#status{font-size:28px;min-height:1.1em}
 .sq.to.cap::after{inset:5%;background:none;border:4px solid #1a0a10d0}
 #boast{position:absolute;left:10%;right:10%;top:50%;translate:0 -50%;z-index:6;pointer-events:none;padding:.6em;border-radius:10px;background:#1a0a10ee;color:#fff;text-align:center;animation:boast 3.2s both}#boast b{display:block;color:#ffd23d;font:400 1.9em/1.15 "Abril Fatface",Georgia,serif}@keyframes boast{0%,100%{opacity:0}8%,85%{opacity:1}}
 #boast.pop{right:auto;translate:-50% -30%;background:none;padding:0;animation:pop 1.6s both}#boast.pop b{color:#ffe23d;-webkit-text-stroke:.22em #2a1408;paint-order:stroke fill;white-space:nowrap}@keyframes pop{0%{opacity:0;transform:scale(.2) rotate(-25deg)}35%{opacity:1;transform:scale(1.25) rotate(8deg)}50%,80%{opacity:1;transform:rotate(-6deg)}100%{opacity:0;transform:translateY(-60%)}}
+.sq.to.cap.up::after{border-color:#ffc21a;box-shadow:0 0 0 2px #1a0a10d0,inset 0 0 0 2px #1a0a10d0}
 .sq.to.slip::after{background:#ff4fa0;box-shadow:0 0 0 2px #fff}.sq.land{box-shadow:inset 0 0 0 4px #ff4fa0}
 .sq.to.once::after{background:#ff7a1a;box-shadow:0 0 0 2px #fff}.sq.to.cap.once::after{background:none;border-color:#ff7a1a}
 .sq span{position:absolute;pointer-events:none;line-height:1}.sq .r{left:3px;top:3px}.sq .f{right:3px;bottom:3px}
@@ -84,7 +85,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 #go{background:var(--gold);color:#2a0a0e;padding:0 28px}
 #tiles{display:grid;grid-template:repeat(4,var(--t))/var(--t) minmax(0,600px);place-content:start center;gap:12px 24px}
 .mod{width:var(--t);aspect-ratio:1;min-height:0;background:var(--light);border-radius:8px;padding:0;container-type:inline-size;color:var(--bg)}
-.mod span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}.mod[data-m=animal] span,.mod[data-m=banana] span{font-size:27cqw}
+.mod span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}.mod[data-m=animal] span,.mod[data-m=banana] span,.mod[data-m=dragon] span{font-size:27cqw}
 #rivals{grid-area:1/2/-1/3;align-self:stretch;width:100%;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start;padding:12px;border-radius:10px;background:var(--deep)}#rivals h2:first-child{margin-top:0}
 #mods [aria-pressed=true]{outline:4px solid var(--gold);outline-offset:0}#rivals [aria-pressed=true]{background:var(--gold)}
 @media(max-width:700px){#mods{gap:12px;padding:12px;--t:min((100dvh - 164px)/4,25vw)}#pick{order:1;flex:1 0 100%;margin:0;font-size:15px}#go{margin-left:auto}
@@ -119,8 +120,10 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 // the long part of its jump), and on again from peel to peel. It squashes an enemy it slides into, but its own side, a king,
 // the edge, and for a pawn the last rank, all stop it. Every capture drops a peel on the square the capturer left.
 // A move's t is where it lands and e where it ends up; they differ only after a slip.
-function engine(H=8,animal=false,banana=false){
-  const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,320,330,500,900,0,335,345,560];
+// dragon: Dragon Chess. A piece that captures goes up one: pawn, knight, bishop, rook, queen, dragon (piece 10, a queen that
+// also jumps like a knight). Kings never change, and a pawn capturing on the last rank just promotes.
+function engine(H=8,animal=false,banana=false,dragon=false){
+  const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,320,330,500,900,0,335,345,560,1250];
   const N=[14,18,31,33,-14,-18,-31,-33],D=[15,17,-15,-17],R=[1,-1,16,-16],Q=[...D,...R],FAR=[13,19,47,49,-13,-19,-47,-49];
   const MASK={0:13,4:12,7:14,[T]:7,[T+4]:3,[T+7]:11};
   let side=1,cr=15,ep=-1,half=0,log=[];const peel=new Uint8Array(W);
@@ -132,19 +135,20 @@ function engine(H=8,animal=false,banana=false){
     ep=p[3]==='-'?-1:(p[3][1]-1)*16+p[3].charCodeAt(0)-97;half=+p[4]||0;peel.fill(0);if(banana)for(const s of[34,37,82,85])peel[s]=1}
   function attacked(s,by){
     for(const d of[15,17]){const f=s-by*d;if(!(f&OFF)&&b[f]===by)return true}
-    for(const d of N)if(!((s+d)&OFF)&&(b[s+d]===2*by||b[s+d]===7*by))return true;
+    for(const d of N)if(!((s+d)&OFF)&&(b[s+d]===2*by||b[s+d]===7*by||b[s+d]===10*by))return true;
     for(let i=0;i<8;i++){let t=s+Q[i],n=1;while(!(t&OFF)){const p=b[t]*by;
-      if(p){if(p===5||(i<4?p===3||p===8||p===9&&n<4:p===4||p===9)||(n===1&&p===6))return true;break}t+=Q[i];n++}}
+      if(p){if(p===5||p===10||(i<4?p===3||p===8||p===9&&n<4:p===4||p===9)||(n===1&&p===6))return true;break}t+=Q[i];n++}}
     return false}
   const inCheck=()=>attacked(ks[side>0?0:1],-side);
   function slip(m){const x=(m.t&7)-(m.f&7),y=(m.t>>4)-(m.f>>4),h=Math.abs(x),v=Math.abs(y);m.on=true;m.d=(v>=h?Math.sign(y)*16:0)+(h>=v?Math.sign(x):0);
     while(peel[m.e]){const n=m.e+m.d;if(n&OFF||b[n]*side>0||b[n]===-6*side||b[m.f]===side&&(n>>4)%(H-1)===0)break;m.e=n;if(b[n]){m.c=b[n];break}}}
-  function gen(caps){const out=[],add=(f,t,x=0,p=0)=>{const m={f,t,x,p,c:x===1?-side:b[t],e:t};if(peel[t]&&x!==1&&x!==2)slip(m);out.push(m)};
+  function gen(caps){const out=[],add=(f,t,x=0,p=0)=>{const m={f,t,x,p,c:x===1?-side:b[t],e:t};if(peel[t]&&x!==1&&x!==2)slip(m);if(dragon&&m.c&&!p){const k=b[f]*side;m.up=k<5?k+1:k===5?10:0}out.push(m)};
     for(let s=0;s<W;s++){if(s&OFF)continue;const p=b[s]*side;if(p<=0)continue;
       if(p===1){const r=side>0?s>>4:H-1-(s>>4),put=(t,x)=>{if(r===H-2)for(const q of caps?[5]:[5,4,3,2])add(s,t,0,q);else add(s,t,x)};
         const u=s+16*side;if(!b[u]&&(!caps||r===H-2)){put(u,0);if(r===1&&!b[u+16*side])add(s,u+16*side,3)}
         for(const d of[u-1,u+1])if(!(d&OFF)){if(b[d]*side<0)put(d,0);else if(d===ep)add(s,d,1)}continue}
       if((p===7||p===8)&&!caps)for(const d of p===7?FAR:R)if(!((s+d)&OFF)&&!b[s+d])add(s,s+d,4);
+      if(p===10)for(const d of N)if(!((s+d)&OFF)&&b[s+d]*side<=0&&(b[s+d]||!caps))add(s,s+d);
       if(p===9)for(const d of D)for(let t=s+d,n=0;n<3&&!(t&OFF);n++,t+=d){const q=b[t]*side;if(q<0||!q&&!caps)add(s,t,4);if(q)break}
       const leap=p===2||p===7||p===6;for(const d of p===2||p===7?N:p===3||p===8?D:p===4||p===9?R:Q){let t=s+d;while(!(t&OFF)){const q=b[t]*side;
         if(q>0)break;if(q||!caps)add(s,t);if(q||leap)break;t+=d}}
@@ -155,7 +159,7 @@ function engine(H=8,animal=false,banana=false){
   function make(m){const gone=[];log.push([m,cr,ep,half,b[m.f],gone]);const p=b[m.f],k=p*side;
     if(banana){for(let s=m.t;;s+=m.d){if(peel[s]){peel[s]=0;gone.push(s)}if(s===m.e)break}
       if(m.x===2){const s=(m.f+m.t)/2;if(peel[s]){peel[s]=0;gone.push(s)}}if(m.c)peel[m.f]=1}
-    half=k===1||m.c?0:half+1;b[m.e]=m.p?m.p*side:m.x===4?p-5*side:p;b[m.f]=0;ep=-1;
+    half=k===1||m.c?0:half+1;b[m.e]=m.p?m.p*side:m.up?m.up*side:m.x===4?p-5*side:p;b[m.f]=0;ep=-1;
     if(k===6)ks[side>0?0:1]=m.e;
     if(m.x===1)b[m.t-16*side]=0;
     if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=(animal?9:4)*side;b[r?m.t+1:m.t-2]=0}
@@ -167,7 +171,7 @@ function engine(H=8,animal=false,banana=false){
     if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=0;b[r?m.t+1:m.t-2]=4*side}}
   const ok=()=>!attacked(ks[side>0?1:0],side); // after make: did the mover leave their king safe?
   const legal=()=>gen().filter(m=>{make(m);const r=ok();undo();return r});
-  const key=()=>b.join('')+side+'/'+cr+'/'+ep+(banana?peel.join(''):'');
+  const key=()=>b.join()+side+'/'+cr+'/'+ep+(banana?peel.join(''):'');
   const RISE=[0,0,4,10,22,45,80,80],ADV=Array.from({length:H},(_,r)=>{const x=1+(r-1)*5/(H-3),i=x|0;return RISE[i]+(RISE[i+1]-RISE[i])*(x-i)}),HOME=[20,30,15,-5,0,-5,30,20];
   function evaluate(){let e=0,heavy=0,bw=0,bb=0;const pcs=[];
     for(let s=0;s<W;s++){if(s&OFF){s+=7;continue}const p=b[s];if(!p)continue;const a=Math.abs(p);
@@ -176,7 +180,7 @@ function engine(H=8,animal=false,banana=false){
     for(const s of pcs){const p=b[s],a=Math.abs(p),w=p>0?1:-1,f=s&7,r=w>0?s>>4:H-1-(s>>4),c=7-Math.abs(f-3.5)-Math.abs(r-(H-1)/2)*7/(H-1);let v=VAL[a];
       if(a===1)v+=end||(f>1&&f<6)||r>=H/2?ADV[r]+(f===3||f===4?(r===1?-18:r===3?14:0):0):0;
       else if(a===2||a===7)v+=c*8-30;else if(a===3||a===8)v+=c*4-8+(r?6:-6);else if(a===4||a===9)v+=(r===H-2?20:0)+(f===3||f===4?6:0);
-      else if(a===5)v+=c;else v+=end?c*9:r?-r*20-10:HOME[f];
+      else if(a===5||a===10)v+=c;else v+=end?c*9:r?-r*20-10:HOME[f];
       e+=v*w}
     return(e+(bw>1?30:0)-(bb>1?30:0))*side+8}
   let stop=0,nodes=0;const hist=new Int32Array(W*W);
@@ -202,11 +206,11 @@ function engine(H=8,animal=false,banana=false){
 </script>
 <script src="bots.js?v=5"></script>
 <script src="boards.js?v=5"></script>
-<script src="pieces.js?v=9"></script>
+<script src="pieces.js?v=10"></script>
 <script src="chat.js?v=5"></script>
 <script>
 {
-const $=i=>document.getElementById(i),BOARD={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true)},VALUE=[0,1,3,3,5,9,0],kind=p=>Math.abs(p)>6?Math.abs(p)-5:Math.abs(p),NAMES=['','pawn','knight','bishop','rook','queen','king'];
+const $=i=>document.getElementById(i),BOARD={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true),dragon:engine(8,false,false,true)},VALUE=[0,1,3,3,5,9,0],kind=p=>Math.abs(p)>6?Math.abs(p)-5:Math.abs(p),NAMES=['','pawn','knight','bishop','rook','queen','king'];
 const SHAPE=['',
  '<path d="M18.5 19h8q0 8 5.5 14h-19q5.500-6 5.500-14z"/><circle cx="22.500" cy="13.500" r="6"/><path d="M16 19.500h13"/>',
  '<path d="M13.500 33q-.5-7 8-13-4 1-7 4.500-3 1.500-5.500-2 .5-5 5-9.500l1.500-6.500 4 3.200q13 .3 14 13.300.4 6-1 10z"/><path d="M24 13.500q5 3 5 11" fill="none"/><circle cx="18" cy="14.500" r="1" class="dot"/>',
@@ -223,7 +227,7 @@ const PEEL='<svg class="peel" viewBox="0 0 45 45" aria-hidden="true" fill="#ffdf
 const piece=p=>{if(set>=0)return themedPiece(p,set);const w=p>0,a=Math.abs(p);return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fffaf0':'#2b2026'}" stroke="${w?'#3a2024':'#0d080a'}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><g ${w?'':'style="stroke:#e9cdb4;stroke-width:1.1"'}>${SHAPE[a].replace('class="dot"',`fill="${w?'#3a2024':'#e9cdb4'}"`)}<path d="M10 39.500v-3q0-3.500 4-3.500h17q4 0 4 3.500v3z"/></g>${set===-2?googly(a):''}</svg>`};
 const sqName=s=>'abcdefgh'[s&7]+((s>>4)+1);
 let mv=[],prev=null,made=[],sans=[],seen={},legal=[],sel=-1,flip=false,hint=null,over='',job=0,busy=false,drag=null,sq={},bot=0,mod='',games={},open=false;
-const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
+const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true),dragon:engine(8,false,false,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
 const mode=()=>+$('mode').value,human=()=>!over&&(!mode()||E.side===mode());
 const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1});
 
@@ -231,11 +235,11 @@ function san(m){const p=kind(E.b[m.f]);let s;
   if(m.x===2)s=m.t>m.f?'O-O':'O-O-O';
   else{const twins=p>1?legal.filter(o=>o.t===m.t&&o.f!==m.f&&kind(E.b[o.f])===p):[];
     const file=twins.length&&(!twins.some(o=>(o.f&7)===(m.f&7))||twins.some(o=>o.f>>4===m.f>>4)),rank=twins.some(o=>(o.f&7)===(m.f&7));
-    s='  NBRQK'[p].trim()+(file||(p===1&&m.c&&m.e===m.t)?sqName(m.f)[0]:'')+(rank?sqName(m.f)[1]:'')+(m.c&&m.e===m.t?'x':'')+sqName(m.t)+(m.e!==m.t?'~'+(m.c?'x':'')+sqName(m.e):'')+(m.p?'='+' NBRQ'[m.p-1]:'')}
+    s=(Math.abs(E.b[m.f])===10?'D':'  NBRQK'[p].trim())+(file||(p===1&&m.c&&m.e===m.t)?sqName(m.f)[0]:'')+(rank?sqName(m.f)[1]:'')+(m.c&&m.e===m.t?'x':'')+sqName(m.t)+(m.e!==m.t?'~'+(m.c?'x':'')+sqName(m.e):'')+(m.p?'='+' NBRQ'[m.p-1]:m.up?'='+(m.up===10?'D':'  NBRQ'[m.up]):'')}
   E.make(m);if(E.inCheck())s+=E.legal().length?'+':'#';E.undo();return s}
 function apply(f,t,p){const m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);if(!m)return false;
   sans.push(san(m));E.make(m);made.push(m);const k=E.key();seen[k]=(seen[k]||0)+1;legal=E.legal();
-  const left=[...E.b].map((q,s)=>[kind(q),s]).filter(q=>q[0]&&q[0]<6),bishops=left.every(q=>q[0]===3)&&(left.length<2||!E.b.some(q=>kind(q)!==Math.abs(q)))&&new Set(left.map(q=>(q[1]+(q[1]>>4))&1)).size<2;
+  const left=[...E.b].map((q,s)=>[kind(q),s]).filter(q=>q[0]&&q[0]<6),bishops=left.every(q=>q[0]===3)&&(left.length<2||mod!=='dragon'&&!E.b.some(q=>kind(q)!==Math.abs(q)))&&new Set(left.map(q=>(q[1]+(q[1]>>4))&1)).size<2;
   over=!legal.length?(E.inCheck()?`Checkmate. ${E.side>0?'Black':'White'} wins`:'Draw by stalemate'):seen[k]>2?'Draw by repetition':E.half>=100?'Draw by the 50-move rule':!left.length||bishops||(left.length===1&&left[0][0]===2)?'Draw. Neither side can mate':'';
   return true}
 // The ending plays after a mating move, then opens the start screen. Undo, New game or leaving bumps job, which calls it off.
@@ -266,10 +270,11 @@ function rebuild(list){job++;furl();busy=false;sel=-1;hint=null;$('promo').hidde
 function banner(title,text,pop){$('boast')?.remove();$('board').insertAdjacentHTML('beforeend',`<div id="boast" role="status"><b>${title}</b>${text}</div>`);
   const b=$('boast');if(pop){b.className='pop';b.style.left=Math.min(82,Math.max(18,(pop.offsetLeft+pop.offsetWidth/2)/$('board').clientWidth*100))+'%';b.style.top=pop.offsetTop+'px'}
   setTimeout(()=>b.remove(),pop?1600:3200)}
-function boast(){const m=made[made.length-1];if(m?.on)return banner(m.e===m.t?'Bonk!':m.c?'Splat!':['Whoops!','Wheee!','Slippery!'][made.length%3],'',sq[m.e]);if(mod!=='animal'||m?.x!==2)return;
+function swell(e){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;e.style.zIndex=5;
+  const a=e.querySelector('svg').animate([{transform:'none'},{transform:'scale(1.6)'},{transform:'none'}],{delay:240,duration:700,easing:'ease-in-out'});a.onfinish=a.oncancel=()=>e.style.zIndex=''}
+function boast(){const m=made[made.length-1];if(m?.on)return banner(m.e===m.t?'Bonk!':m.c?'Splat!':['Whoops!','Wheee!','Slippery!'][made.length%3],'',sq[m.e]);if(m?.up){banner(m.up===10?'Dragon!':'Level up!','',sq[m.e]);swell(sq[m.e]);return}if(mod!=='animal'||m?.x!==2)return;
   banner('Elephant’s reward!','Once, it can move like a bishop, up to 3 squares');
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=sq[m.t>m.f?m.t-1:m.t+1];e.style.zIndex=5;
-    const a=e.querySelector('svg').animate([{transform:'none'},{transform:'scale(1.6)'},{transform:'none'}],{delay:240,duration:700,easing:'ease-in-out'});a.onfinish=a.oncancel=()=>e.style.zIndex=''}}
+  swell(sq[m.t>m.f?m.t-1:m.t+1])}
 function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
   const end=made[made.length-1].e;
   if((slide||end!==t)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const z=sq[end].getBoundingClientRect(),from=(s,turn)=>{const a=sq[s].getBoundingClientRect();return{transform:`translate(${a.x-z.x}px,${a.y-z.y}px) rotate(${turn}deg)`}};
@@ -307,12 +312,12 @@ function layout(){for(const s in sq)sq[s].remove();
     e.tabIndex=i===n-8?0:-1;e.lab=(i%8?'':`<span class="r">${r+1}</span>`)+(i<n-8?'':`<span class="f">${'abcdefgh'[f]}</span>`);$('board').append(e)}}
 function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f===sel),chk=E.inCheck();
   for(const s in sq){const e=sq[s],p=E.b[s],n=+s,t=to.find(m=>m.t===n);
-    e.className=[e.base,last&&(last.f===n||last.e===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&t.e===n&&'cap',t?.on&&'slip',to.some(m=>m.e===n&&m.t!==n)&&'land',t&&t.x===4&&'once',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
+    e.className=[e.base,last&&(last.f===n||last.e===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&t.e===n&&'cap',t?.on&&'slip',t?.up&&'up',to.some(m=>m.e===n&&m.t!==n)&&'land',t&&t.x===4&&'once',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
     const has=p||(E.peel[n]?'peel':0);if(e.p!==has){e.innerHTML=e.lab+(p?piece(p):has?PEEL:'');e.p=has}
-    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+NAMES[kind(p)]+(Math.abs(p)>6?', special move ready':''):E.peel[n]?'banana peel':'empty'}${t?t.e!==n?`, slips to ${sqName(t.e)}`:t.x===4?', special move, once only':', legal move':''}`)}
+    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+(Math.abs(p)===10?'dragon':NAMES[kind(p)])+(Math.abs(p)>6&&Math.abs(p)<10?', special move ready':''):E.peel[n]?'banana peel':'empty'}${t?t.e!==n?`, slips to ${sqName(t.e)}`:t.x===4?', special move, once only':', legal move':''}`)}
   const who=E.side>0?'White':'Black';
   $('status').textContent=over||(busy&&!human()?BOTS[bot][0]+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':''));
-  const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*VALUE[kind(p)],0);
+  const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*(Math.abs(p)===10?12:VALUE[kind(p)]),0);
   for(const[id,c]of[['top',flip?1:-1],['bottom',flip?-1:1]])$(id).innerHTML=`<b>${c>0?'White':'Black'}${mode()?c===mode()?' (you)':` (${BOTS[bot][0]})`:''}</b>`+made.filter(m=>m.c*c<0).map(m=>m.c).sort((x,y)=>kind(y)-kind(x)).map(piece).join('')+(lead*c>0?`<i>+${lead*c}</i>`:'');
   let h='';for(let i=0;i<sans.length;i+=2)h+=`<li><span>${i/2+1}.</span>${[i,i+1].map(j=>`<span class="${j===sans.length-1?'now':''}">${sans[j]||''}</span>`).join('')}</li>`;
   $('moves').innerHTML=h||'<li style="display:block">Moves appear here</li>';$('moves').scrollTop=1e6;
@@ -344,12 +349,12 @@ const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onligh
 // Open a board against bot i, picking up an unfinished game with it.
 // 'long' is the usual pieces and rules on a board 8 wide and 16 long; 'animal' has animals for pieces, and each
 // starting knight and bishop has a small extra move it can use once. Castling does something too: see engine(),
-// which also has the rules of 'banana', where pieces slip on peels.
+// which also has the rules of 'banana', where pieces slip on peels, and 'dragon', where they level up.
 // Stockfish only knows normal chess, so with a mod Gilad The Master uses the built-in search.
-const MODS={animal:'Animal Chess',long:'Long Chess',banana:'Banana Chess'};
+const MODS={animal:'Animal Chess',long:'Long Chess',banana:'Banana Chess',dragon:'Dragon Chess'};
 const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[m];$('play').classList.toggle('long',H>8);$('leave').textContent=m?'Mods':'All bots'};
 function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&!m)wake().catch(()=>{});
-  dress(Math.min(i/6|0,THEMES.length-1));if(m)set=m==='animal'?9:m==='banana'?-2:set;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');next()}
+  dress(Math.min(i/6|0,THEMES.length-1));if(m)set=m==='animal'?9:m==='banana'?-2:set;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');if(m==='dragon'&&!mv.length)banner('Capture to level up!','Pawn, knight, bishop, rook, queen, dragon');next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode}
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot,d.mod)}
@@ -360,7 +365,7 @@ $('grid').innerHTML=tiles;
 $('grid').onclick=e=>{const k=e.target.closest('button');if(k)enter(+k.dataset.i)};
 $('start1').onclick=()=>show($('squares'));$('back').onclick=()=>show($('lobby'));
 // Mods screen: choose one bot and one mod, then Play. Squares without a name are for mods still to come.
-$('tiles').innerHTML=['animal','long','banana',''].map((m,i)=>`<button class="mod" ${m?`data-m="${m}" aria-pressed="false"`:''} aria-label="${MODS[m]||'Empty square '+(i+1)}">${m?`<span>${MODS[m].replace(' ','<br>')}</span>`:''}</button>`).join('')+`<div id="rivals" class="grid">${tiles}</div>`;
+$('tiles').innerHTML=['animal','long','banana','dragon'].map((m,i)=>`<button class="mod" ${m?`data-m="${m}" aria-pressed="false"`:''} aria-label="${MODS[m]||'Empty square '+(i+1)}">${m?`<span>${MODS[m].replace(' ','<br>')}</span>`:''}</button>`).join('')+`<div id="rivals" class="grid">${tiles}</div>`;
 let rival=-1,want='';
 const choose=()=>{for(const k of $('tiles').querySelectorAll('[data-i],[data-m]'))k.setAttribute('aria-pressed',k.dataset.m?k.dataset.m===want:+k.dataset.i===rival);
   $('go').disabled=rival<0||!want;$('pick').textContent=rival<0?want?'Now pick a bot':'Pick a bot and a mod':BOTS[rival][0]+(want?', '+MODS[want]:'. Now pick a mod')};
