@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 #moves li{display:grid;grid-template-columns:2.5em 1fr 1fr}#moves li>:first-child{opacity:.75}
 #moves .now{color:var(--gold);font-weight:600}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px}aside{padding-top:40px}#moves{flex:1 1 200px;height:0;min-height:200px}}
-main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],#stats[hidden]{display:none}
+main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display:none}
 #squares{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:16px;padding:16px}#back{width:auto}
 .grid{align-self:center;justify-self:center;width:min(100%,960px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
 .grid button{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:4px;overflow:hidden;color:#2a0a0e;font-size:13px;line-height:1}
@@ -98,22 +98,32 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],#stats[hidden]{displa
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
 .grid [data-i="54"]{grid-column:3/5}
 /* Stats and settings. */
-#stats{min-height:100dvh;padding:16px}#stats header{display:flex;align-items:center;gap:20px}#stats header button{width:auto}#stats h1{font-size:32px}
+.page{min-height:100dvh;padding:16px}.page header{display:flex;align-items:center;gap:20px}.page header button{width:auto}.page h1{font-size:32px}#gear{margin-left:auto}
 #sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;max-width:960px;margin:24px auto 40px}#sheet .wide{grid-column:1/-1}
-#sheet h2{margin:0 0 10px;font:400 24px/1.1 "Abril Fatface",Georgia,serif}#sheet p{margin:0}
+#sheet h2,.page .col h2{margin:0 0 10px;font:400 24px/1.1 "Abril Fatface",Georgia,serif}#sheet p{margin:0}
 .totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.totals b{display:block;font:400 clamp(34px,9vw,60px)/1.05 "Abril Fatface",Georgia,serif;font-variant-numeric:lining-nums}
 .split{display:flex;gap:3px;height:14px;margin:14px 0 6px}.split i{border-radius:3px}
 #sheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#sheet th{text-align:left;font-weight:600}#sheet thead th{font-size:14px;font-weight:400}#sheet td,#sheet th{padding:9px 0;border-bottom:1px solid #ffffff2e}#sheet th+th,#sheet td{text-align:right;width:4.2em}#sheet .facts td{width:auto}
 .beaten{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}.beaten span{position:relative;display:block}.beaten svg{display:block;width:100%;border-radius:5px}.beaten .not svg{filter:grayscale(1);opacity:.35}
 .beaten b{position:absolute;right:-4px;bottom:-4px;min-width:22px;padding:0 5px;border-radius:11px;background:var(--gold);color:#2a0a0e;font-size:14px;line-height:22px;text-align:center}
-#sheet label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid #ffffff2e;font-weight:600;cursor:pointer}#sheet input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--gold)}#wipe{margin-top:18px}
-@media(max-width:700px){#sheet{grid-template-columns:minmax(0,1fr)}#stats h1{font-size:26px}}
+/* Settings, Theme and Profile. */
+.col{max-width:560px;margin:20px auto 40px}.col>div{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #ffffff2e}.col p{margin:0;font-weight:600;font-size:18px;line-height:1.3}.col small{display:block;font-weight:400;font-size:15px}
+.col button{flex:none;width:92px;font-size:18px}.col .on{background:var(--gold);color:#2a0a0e}
+#boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:960px;margin:20px auto 40px}#boards button{padding:0 0 8px;overflow:hidden;background:var(--deep);font-size:17px}#boards svg{display:block;width:100%;margin-bottom:8px}#boards [aria-pressed=true],#faces [aria-pressed=true]{outline:4px solid var(--gold)}
+#call{width:100%;min-height:48px;padding:0 14px;border:0;border-radius:6px;background:var(--light);color:#2a0a0e;font:600 18px Figtree,sans-serif}#call:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.col label{font-size:18px;gap:8px;margin-bottom:28px}
+#faces{display:grid!important;grid-template-columns:repeat(4,1fr);gap:12px;border:0!important}#faces button{width:auto;padding:6px;background:var(--light)}#faces svg{display:block;width:100%}
+#me{display:flex;align-items:center;gap:12px}#me svg{width:52px;height:52px;padding:4px;border-radius:6px;background:var(--light)}.side b svg{width:30px;height:30px;margin:0 6px 0 0;vertical-align:middle}
+#wipe{margin-top:18px}
+@media(max-width:700px){#sheet{grid-template-columns:minmax(0,1fr)}}
 .nodots .sq.to::after{display:none}.nodots .sq.land{box-shadow:none}.nocoords .sq span{display:none}
 </style></head><body>
 <section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><div id="rank" style="padding:0"></div></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid" class="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1><p id="pick" role="status"></p><button id="go">Play</button></header><div id="tiles"></div></section>
-<section id="stats" aria-label="Stats and Settings" hidden><header><button id="shut">Back</button><h1>Stats and Settings</h1></header><div id="sheet"></div></section>
+<section id="stats" class="page" aria-label="Stats" hidden><header><button id="shut">Back</button><h1>Stats</h1><button id="gear">Settings</button></header><div id="sheet"></div></section>
+<section id="settings" class="page" aria-label="Settings" hidden><header><button data-to="stats">Back</button><h1>Settings</h1></header><div id="rows" class="col"></div></section>
+<section id="themes" class="page" aria-label="Theme" hidden><header><button data-to="settings">Back</button><h1>Theme</h1></header><div id="boards"></div></section>
+<section id="profile" class="page" aria-label="Profile" hidden><header><button data-to="settings">Back</button><h1>Profile</h1></header><div class="col"><label>Your name<input id="call" maxlength="14" autocomplete="off" placeholder="Type your name"></label><h2>Your picture</h2><div id="faces"></div></div></section>
 <main hidden>
 <div id="foe"><button id="leave">All bots</button><span id="pic"></span><div><h1 id="name"></h1><p id="rung"></p></div><div id="say" class="off" aria-live="polite"></div></div>
 <div id="play"><div class="side" id="top"></div><div id="board"><div id="promo" role="dialog" aria-label="Choose a promotion piece" hidden></div></div><div class="side" id="bottom"></div></div>
@@ -219,7 +229,7 @@ function engine(H=8,animal=false,banana=false,dragon=false){
   return{b,peel,load,gen,make,undo,ok,legal,key,inCheck,think,strength,get side(){return side},get half(){return half},king:()=>ks[side>0?0:1]}}
 </script>
 <script src="bots.js?v=5"></script>
-<script src="boards.js?v=5"></script>
+<script src="boards.js?v=8"></script>
 <script src="pieces.js?v=10"></script>
 <script src="chat.js?v=5"></script>
 <script>
@@ -238,7 +248,7 @@ let set=-1; // the theme whose chess set is in play, or -1 for the plain one
 const googly=a=>{const[x,y,k]=[0,[22.5,16.5,.8],[19.5,15.5,.9],[22.5,18,.95],[22.5,20,1.1],[22.5,23,1.1],[22.5,21.5,1.1]][a],eye=(X,dx,dy)=>`<circle cx="${X}" cy="0" r="4" fill="#fff" stroke="#1a1014" stroke-width="1"/><circle cx="${X+dx}" cy="${dy}" r="1.900" fill="#1a1014" stroke="none"/>`;
   return`<g transform="translate(${x} ${y})scale(${k})">${eye(-4,1.500,-1.300)}${eye(4,-.6,1.700)}<path d="M-3.500 5.500q3.500 3 7 0" fill="none" stroke="#1a1014" stroke-width="1.300"/><path d="M0 6.900v2.300q1.500 1.700 3 0V6.200z" fill="#ff5a7a" stroke="#1a1014" stroke-width=".7"/></g>`};
 const PEEL='<svg class="peel" viewBox="0 0 45 45" aria-hidden="true" fill="#ffdf2e" stroke="#5a3c08" stroke-width="1.600" stroke-linejoin="round"><path d="M20 12l1-4.500h3.500L25 12q1 8 4 11 5 4 11 5-3 5.500-9.500 3.500-3-1-5-3.500 1 6-3 11-4-4.500-3-11-3 3-6 3.500-5.500 1-8.500-4 7-1 11-5 2.500-3 3-10.500z"/><path d="M21 7.500h3.500" stroke-width="3"/><path d="M22.500 14v11M27 25q4 4 9 4.500M18 25q-4 3.500-8.500 3.500" fill="none" stroke="#c99a10" stroke-width="1.200"/></svg>';
-const piece=p=>{if(set>=0)return themedPiece(p,set);const w=p>0,a=Math.abs(p);return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fffaf0':'#2b2026'}" stroke="${w?'#3a2024':'#0d080a'}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><g ${w?'':'style="stroke:#e9cdb4;stroke-width:1.1"'}>${SHAPE[a].replace('class="dot"',`fill="${w?'#3a2024':'#e9cdb4'}"`)}<path d="M10 39.500v-3q0-3.500 4-3.500h17q4 0 4 3.500v3z"/></g>${set===-2?googly(a):''}</svg>`};
+const piece=p=>{if(set===-1&&Math.abs(p)===10)return themedPiece(p,8);if(set>=0)return themedPiece(p,set);const w=p>0,a=Math.abs(p);return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fffaf0':'#2b2026'}" stroke="${w?'#3a2024':'#0d080a'}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><g ${w?'':'style="stroke:#e9cdb4;stroke-width:1.1"'}>${SHAPE[a].replace('class="dot"',`fill="${w?'#3a2024':'#e9cdb4'}"`)}<path d="M10 39.500v-3q0-3.500 4-3.500h17q4 0 4 3.500v3z"/></g>${set===-2?googly(a):''}</svg>`};
 const sqName=s=>'abcdefgh'[s&7]+((s>>4)+1);
 let mv=[],prev=null,made=[],sans=[],seen={},legal=[],sel=-1,flip=false,hint=null,over='',job=0,busy=false,drag=null,sq={},bot=0,mod='',games={},open=false;
 const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true),dragon:engine(8,false,false,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
@@ -246,8 +256,11 @@ const mode=()=>+$('mode').value,human=()=>!over&&(!mode()||E.side===mode());
 // tally: wins, losses and draws per game key (mod + bot), and streaks. scored marks games already counted, so undoing the last
 // move and winning again doesn't count twice.
 const blank=()=>({by:{},streak:0,best:0,fast:null});
-let tally=blank(),scored={},opts={chat:true,dots:true,coords:true};
+let tally=blank(),scored={},opts={chat:true,slips:true,custom:true,dots:true,coords:true,theme:-1,name:'',pic:-1}; // theme -1 is each bot's own board
 const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1,tally,scored,opts});
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// Profile pictures: [piece, chess set].
+const PICS=[[1,9],[2,9],[3,9],[4,9],[5,9],[6,9],[10,0],[-10,6],[2,0],[6,1],[1,2],[6,7]],mug=()=>PICS[opts.pic]?themedPiece(...PICS[opts.pic]):'';
 const store=()=>{try{localStorage.setItem('chess-bots',JSON.stringify(state()))}catch{}};
 function score(){const k=mod+bot;if(!mode()||scored[k])return;scored[k]=1;const how=!over.startsWith('Checkmate')?2:E.side===mode()?1:0;(tally.by[k]??=[0,0,0])[how]++;
   tally.streak=how?0:tally.streak+1;tally.best=Math.max(tally.best,tally.streak);
@@ -334,13 +347,13 @@ function layout(){for(const s in sq)sq[s].remove();
     e.tabIndex=i===n-8?0:-1;e.lab=(i%8?'':`<span class="r">${r+1}</span>`)+(i<n-8?'':`<span class="f">${'abcdefgh'[f]}</span>`);$('board').append(e)}}
 function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f===sel),chk=E.inCheck();
   for(const s in sq){const e=sq[s],p=E.b[s],n=+s,t=to.find(m=>m.t===n);
-    e.className=[e.base,last&&(last.f===n||last.e===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&t.e===n&&'cap',t?.on&&'slip',t?.up&&'up',to.some(m=>m.e===n&&m.t!==n)&&'land',t&&t.x===4&&'once',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
+    e.className=[e.base,last&&(last.f===n||last.e===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&t.e===n&&'cap',t?.on&&'slip',t?.up&&'up',opts.slips&&to.some(m=>m.e===n&&m.t!==n)&&'land',t&&t.x===4&&'once',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
     const has=p||(E.peel[n]?'peel':0);if(e.p!==has){e.innerHTML=e.lab+(p?piece(p):has?PEEL:'');e.p=has}
-    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+(Math.abs(p)===10?'dragon':NAMES[kind(p)])+(Math.abs(p)>6&&Math.abs(p)<10?', special move ready':''):E.peel[n]?'banana peel':'empty'}${t?t.e!==n?`, slips to ${sqName(t.e)}`:t.x===4?', special move, once only':', legal move':''}`)}
+    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+(Math.abs(p)===10?'dragon':NAMES[kind(p)])+(Math.abs(p)>6&&Math.abs(p)<10?', special move ready':''):E.peel[n]?'banana peel':'empty'}${t?opts.slips&&t.e!==n?`, slips to ${sqName(t.e)}`:t.x===4?', special move, once only':', legal move':''}`)}
   const who=E.side>0?'White':'Black';
   $('status').textContent=over||(busy&&!human()?BOTS[bot][0]+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':''));
   const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*(Math.abs(p)===10?12:VALUE[kind(p)]),0);
-  for(const[id,c]of[['top',flip?1:-1],['bottom',flip?-1:1]])$(id).innerHTML=`<b>${c>0?'White':'Black'}${mode()?c===mode()?' (you)':` (${BOTS[bot][0]})`:''}</b>`+made.filter(m=>m.c*c<0).map(m=>m.c).sort((x,y)=>kind(y)-kind(x)).map(piece).join('')+(lead*c>0?`<i>+${lead*c}</i>`:'');
+  for(const[id,c]of[['top',flip?1:-1],['bottom',flip?-1:1]])$(id).innerHTML=`<b>${c===mode()?mug():''}${c>0?'White':'Black'}${mode()?c===mode()?` (${esc(opts.name)||'you'})`:` (${BOTS[bot][0]})`:''}</b>`+made.filter(m=>m.c*c<0).map(m=>m.c).sort((x,y)=>kind(y)-kind(x)).map(piece).join('')+(lead*c>0?`<i>+${lead*c}</i>`:'');
   let h='';for(let i=0;i<sans.length;i+=2)h+=`<li><span>${i/2+1}.</span>${[i,i+1].map(j=>`<span class="${j===sans.length-1?'now':''}">${sans[j]||''}</span>`).join('')}</li>`;
   $('moves').innerHTML=h||'<li style="display:block">Moves appear here</li>';$('moves').scrollTop=1e6;
   $('undo').disabled=!mv.length&&!prev;$('undo').textContent=!mv.length&&prev?'Restore game':'Undo';$('hint').disabled=!human()||busy;
@@ -366,7 +379,7 @@ $('undo').onclick=()=>{if(!mv.length&&prev){const p=prev;prev=null;rebuild(p);if
 $('hint').onclick=()=>ask({max:30,ms:1800,noise:0,slip:0},m=>{hint=m;sel=-1;render();$('status').textContent=`Try ${sqName(m.f)} to ${sqName(m.t)}`});
 $('flip').onclick=()=>{if($('flag'))return;flip=!flip;layout();render()};
 $('mode').onchange=()=>{job++;furl();busy=false;sel=-1;hint=null;$('promo').hidden=true;if(mode()){flip=mode()<0;layout()}render();next()};
-const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),$('stats'),document.querySelector('main')])e.hidden=e!==id;scrollTo(0,0)};
+const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),...document.querySelectorAll('.page'),document.querySelector('main')])e.hidden=e!==id;scrollTo(0,0)};
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t,H))};
 // Open a board against bot i, picking up an unfinished game with it.
@@ -377,7 +390,7 @@ const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onligh
 const MODS={animal:'Animal Chess',long:'Long Chess',banana:'Banana Chess',dragon:'Dragon Chess'};
 const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[m];$('play').classList.toggle('long',H>8);$('leave').textContent=m?'Mods':'All bots'};
 function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&!m)wake().catch(()=>{});
-  dress(Math.min(i/6|0,THEMES.length-1));if(m)set=m==='animal'?9:m==='banana'?-2:set;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');if(m==='dragon'&&!mv.length)banner('Capture to level up!','Pawn, knight, bishop, rook, queen, dragon');next()}
+  const own=Math.min(i/6|0,THEMES.length-1);dress(!opts.custom?20:EXTRA[opts.theme-9]?opts.theme:own);set=m==='animal'?9:m==='banana'?-2:opts.custom?own:-1;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');if(m==='dragon'&&!mv.length)banner('Capture to level up!','Pawn, knight, bishop, rook, queen, dragon');next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode;tally={...tally,...d.tally};scored=d.scored||{};Object.assign(opts,d.opts)}
   fit();
@@ -400,16 +413,28 @@ $('start2').onclick=()=>show($('mods'));$('home').onclick=()=>show($('lobby'));
 // Stats and settings, drawn afresh each time it opens.
 function sheet(){const sum=f=>Object.entries(tally.by).filter(([k])=>f(k)).reduce((a,[,v])=>a.map((x,i)=>x+v[i]),[0,0,0]),kindOf=k=>k.replace(/\d+$/,''),botOf=k=>+k.match(/\d+$/)[0];
   const [w,l,d]=sum(()=>true),n=w+l+d,wins=BOTS.map((_,i)=>sum(k=>botOf(k)===i)),beat=wins.filter(v=>v[0]).length,top=wins.findLastIndex(v=>v[0]),row=(a,b)=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
-  $('sheet').innerHTML=`<div class="wide"><h2>Your record</h2><div class="totals">${[[n,'Played'],[w,'Won'],[l,'Lost'],[d,'Drawn']].map(([x,t])=>`<div><b>${x}</b>${t}</div>`).join('')}</div>
+  $('sheet').innerHTML=`<div class="wide"><h2 id="me">${mug()}${opts.name?esc(opts.name):'Your record'}</h2><div class="totals">${[[n,'Played'],[w,'Won'],[l,'Lost'],[d,'Drawn']].map(([x,t])=>`<div><b>${x}</b>${t}</div>`).join('')}</div>
     ${n?`<div class="split" aria-hidden="true">${[[w,'var(--gold)'],[d,'var(--light)'],[l,'var(--dark)']].map(([x,c])=>x?`<i style="flex:${x};background:${c}"></i>`:'').join('')}</div><p>You win ${Math.round(100*w/n)}% of your games.</p>`:'<p style="margin-top:14px">Finish a game against a bot and it shows up here.</p>'}</div>
   <div><h2>Best moments</h2><table class="facts"><tbody>${row('Toughest bot beaten',top<0?'None yet':BOTS[top][0])+row('Fastest win',tally.fast?`${tally.fast.n} moves, against ${BOTS[botOf(tally.fast.k)][0]}`:'None yet')+row('Wins in a row now',tally.streak)+row('Most wins in a row',tally.best)}</tbody></table></div>
   <div><h2>By game</h2><table><thead><tr><th></th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Drawn</th></tr></thead><tbody>${[['','Normal chess'],...Object.entries(MODS)].map(([m,t])=>`<tr><th scope="row">${t}</th>${sum(k=>kindOf(k)===m).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="wide"><h2>Bots beaten: ${beat} of ${BOTS.length}</h2><div class="beaten">${BOTS.map((b,i)=>`<span role="img" class="${wins[i][0]?'':'not'}" title="${b[0]}" aria-label="${b[0]}: ${wins[i][0]} won, ${wins[i][1]} lost, ${wins[i][2]} drawn">${face(i)}${wins[i][0]?`<b>${wins[i][0]}</b>`:''}</span>`).join('')}</div></div>
-  <div class="wide"><h2>Settings</h2>${[['chat','Bots talk during the game'],['dots','Show where a piece can move'],['coords','Show letters and numbers on the board']].map(([k,t])=>`<label>${t}<input type="checkbox" data-o="${k}" ${opts[k]?'checked':''}></label>`).join('')}<button id="wipe">Erase my stats</button></div>`}
+  <div class="wide"><button id="wipe">Erase my stats</button></div>`}
 $('start3').onclick=()=>{sheet();show($('stats'))};$('shut').onclick=()=>show($('lobby'));
-$('sheet').onchange=e=>{opts[e.target.dataset.o]=e.target.checked;fit();store()};
 $('sheet').onclick=e=>{const k=e.target;if(k.id!=='wipe')return;if(k.dataset.sure){tally=blank();store();sheet();$('wipe').textContent='Stats erased';return}
   k.dataset.sure=1;k.textContent='Press again to erase for good';setTimeout(()=>{delete k.dataset.sure;k.textContent='Erase my stats'},4000)};
+// Settings: a row is a sentence with an Off/On button, or a button to a page of its own.
+function rows(){$('rows').innerHTML=[['themes','Theme',EXTRA[opts.theme-9]||'Each bot’s own board'],['profile','Profile',opts.name?esc(opts.name):'Your name and picture'],['chat','Bots talking'],['slips','Show banana squares','Where you’ll end up if you step on a banana'],['custom','Custom chessboard','Off is a plain black and white board'],['dots','Show where a piece can move'],['coords','Letters and numbers on the board']]
+  .map(([k,t,x])=>`<div><p>${t}${x?`<small>${x}</small>`:''}</p>${k in opts?`<button data-o="${k}" class="${opts[k]?'on':''}" aria-pressed="${opts[k]}" aria-label="${t}">${opts[k]?'On':'Off'}</button>`:`<button data-to="${k}" aria-label="${t}">Open</button>`}</div>`).join('')}
+function boards(){$('boards').innerHTML=[-1,...EXTRA.keys()].map(i=>{const t=i<0?-1:i+9;return`<button data-t="${t}" aria-pressed="${opts.theme===t}">${boardThumb(i<0?0:t)}${EXTRA[i]||'Each bot’s own'}</button>`}).join('')}
+function faces(){$('call').value=opts.name;$('faces').innerHTML=PICS.map((p,i)=>`<button data-p="${i}" aria-label="Picture ${i+1}" aria-pressed="${opts.pic===i}">${themedPiece(...p)}</button>`).join('')}
+const PAGE={stats:sheet,settings:rows,themes:boards,profile:faces},visit=id=>{PAGE[id]();show($(id))};
+$('gear').onclick=()=>visit('settings');
+for(const p of document.querySelectorAll('.page'))p.addEventListener('click',e=>{const k=e.target.closest('[data-to]');if(k)visit(k.dataset.to)});
+$('rows').onclick=e=>{const k=e.target.closest('[data-o]')?.dataset.o;if(!k)return;opts[k]=!opts[k];fit();store();rows();$('rows').querySelector(`[data-o="${k}"]`).focus()};
+// Choosing a theme also turns custom boards back on, or it would not show.
+$('boards').onclick=e=>{const k=e.target.closest('button');if(!k)return;opts.theme=+k.dataset.t;opts.custom=true;store();for(const b of $('boards').children)b.setAttribute('aria-pressed',b===k)};
+$('call').oninput=()=>{opts.name=$('call').value.trim();store()};
+$('faces').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=+k.dataset.p;opts.pic=opts.pic===i?-1:i;store();faces();$('faces').children[i].focus()};
 const exit=to=>{furl();quiet();dress();open=false;job++;busy=false;show(to)};
 $('leave').onclick=()=>{if(mod){exit($('mods'));$('go').focus();return}exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
 $('rank').innerHTML=[4,2,3,5,6,3,2,4].map(p=>`<span>${piece(p)}</span>`).join('');
