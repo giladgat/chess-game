@@ -28,6 +28,8 @@ h1{font-size:40px}#status{font-size:28px;min-height:1.1em}
 .sq.to::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#1a0a10d0;box-shadow:0 0 0 2px #ffffffa0;pointer-events:none}
 .sq.to.cap::after{inset:5%;background:none;border:4px solid #1a0a10d0}
 #boast{position:absolute;left:10%;right:10%;top:50%;translate:0 -50%;z-index:6;pointer-events:none;padding:.6em;border-radius:10px;background:#1a0a10ee;color:#fff;text-align:center;animation:boast 3.2s both}#boast b{display:block;color:#ffd23d;font:400 1.9em/1.15 "Abril Fatface",Georgia,serif}@keyframes boast{0%,100%{opacity:0}8%,85%{opacity:1}}
+#boast.pop{right:auto;translate:-50% -30%;background:none;padding:0;animation:pop 1.6s both}#boast.pop b{color:#ffe23d;-webkit-text-stroke:.22em #2a1408;paint-order:stroke fill;white-space:nowrap}@keyframes pop{0%{opacity:0;transform:scale(.2) rotate(-25deg)}35%{opacity:1;transform:scale(1.25) rotate(8deg)}50%,80%{opacity:1;transform:rotate(-6deg)}100%{opacity:0;transform:translateY(-60%)}}
+.sq.to.slip::after{background:#ff4fa0;box-shadow:0 0 0 2px #fff}.sq.land{box-shadow:inset 0 0 0 4px #ff4fa0}
 .sq.to.once::after{background:#ff7a1a;box-shadow:0 0 0 2px #fff}.sq.to.cap.once::after{background:none;border-color:#ff7a1a}
 .sq span{position:absolute;pointer-events:none;line-height:1}.sq .r{left:3px;top:3px}.sq .f{right:3px;bottom:3px}
 /* Checkmate: the losing king's cross is knocked off and a white flag goes up in its place. */
@@ -82,7 +84,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 #go{background:var(--gold);color:#2a0a0e;padding:0 28px}
 #tiles{display:grid;grid-template:repeat(4,var(--t))/var(--t) minmax(0,600px);place-content:start center;gap:12px 24px}
 .mod{width:var(--t);aspect-ratio:1;min-height:0;background:var(--light);border-radius:8px;padding:0;container-type:inline-size;color:var(--bg)}
-.mod span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}.mod[data-m=animal] span{font-size:27cqw}
+.mod span{display:block;font:400 31cqw/1.02 "Abril Fatface",Georgia,serif}.mod[data-m=animal] span,.mod[data-m=banana] span{font-size:27cqw}
 #rivals{grid-area:1/2/-1/3;align-self:stretch;width:100%;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start;padding:12px;border-radius:10px;background:var(--deep)}#rivals h2:first-child{margin-top:0}
 #mods [aria-pressed=true]{outline:4px solid var(--gold);outline-offset:0}#rivals [aria-pressed=true]{background:var(--gold)}
 @media(max-width:700px){#mods{gap:12px;padding:12px;--t:min((100dvh - 164px)/4,25vw)}#pick{order:1;flex:1 0 100%;margin:0;font-size:15px}#go{margin-left:auto}
@@ -113,17 +115,21 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 // animal: Animal Chess. Each starting knight (piece 7) and bishop (piece 8) has one extra move to spend, only onto an empty
 // square: the knight a longer 3-by-1 leap, the bishop one step straight. After it they are a plain 2 or 3.
 // A rook that has castled (piece 9) can once move like a bishop, up to 3 squares, captures and checks included; then it is a 4.
-function engine(H=8,animal=false){
+// banana: Banana Chess. A piece that lands on a peel uses it up and slides on one square the way it was going (a knight along
+// the long part of its jump), and on again from peel to peel. It squashes an enemy it slides into, but its own side, a king,
+// the edge, and for a pawn the last rank, all stop it. Every capture drops a peel on the square the capturer left.
+// A move's t is where it lands and e where it ends up; they differ only after a slip.
+function engine(H=8,animal=false,banana=false){
   const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,320,330,500,900,0,335,345,560];
   const N=[14,18,31,33,-14,-18,-31,-33],D=[15,17,-15,-17],R=[1,-1,16,-16],Q=[...D,...R],FAR=[13,19,47,49,-13,-19,-47,-49];
   const MASK={0:13,4:12,7:14,[T]:7,[T+4]:3,[T+7]:11};
-  let side=1,cr=15,ep=-1,half=0,log=[];
+  let side=1,cr=15,ep=-1,half=0,log=[];const peel=new Uint8Array(W);
   function load(fen=`rnbqkbnr/pppppppp/${'8/'.repeat(H-4)}PPPPPPPP/RNBQKBNR w KQkq - 0 1`){
     const p=fen.split(' ');b.fill(0);log=[];
     p[0].split('/').forEach((row,i)=>{let s=(H-1-i)*16;for(const c of row){if(+c){s+=+c;continue}
       const t=' pnbrqk'.indexOf(c.toLowerCase()),w=c!==c.toLowerCase();b[s]=(animal&&(t===2||t===3)?t+5:t)*(w?1:-1);if(t===6)ks[w?0:1]=s;s++}});
     side=p[1]==='w'?1:-1;cr=[...'KQkq'].reduce((a,c,i)=>a|(p[2].includes(c)?1<<i:0),0);
-    ep=p[3]==='-'?-1:(p[3][1]-1)*16+p[3].charCodeAt(0)-97;half=+p[4]||0}
+    ep=p[3]==='-'?-1:(p[3][1]-1)*16+p[3].charCodeAt(0)-97;half=+p[4]||0;peel.fill(0);if(banana)for(const s of[34,37,82,85])peel[s]=1}
   function attacked(s,by){
     for(const d of[15,17]){const f=s-by*d;if(!(f&OFF)&&b[f]===by)return true}
     for(const d of N)if(!((s+d)&OFF)&&(b[s+d]===2*by||b[s+d]===7*by))return true;
@@ -131,7 +137,9 @@ function engine(H=8,animal=false){
       if(p){if(p===5||(i<4?p===3||p===8||p===9&&n<4:p===4||p===9)||(n===1&&p===6))return true;break}t+=Q[i];n++}}
     return false}
   const inCheck=()=>attacked(ks[side>0?0:1],-side);
-  function gen(caps){const out=[],add=(f,t,x=0,p=0)=>out.push({f,t,x,p,c:x===1?-side:b[t]});
+  function slip(m){const x=(m.t&7)-(m.f&7),y=(m.t>>4)-(m.f>>4),h=Math.abs(x),v=Math.abs(y);m.on=true;m.d=(v>=h?Math.sign(y)*16:0)+(h>=v?Math.sign(x):0);
+    while(peel[m.e]){const n=m.e+m.d;if(n&OFF||b[n]*side>0||b[n]===-6*side||b[m.f]===side&&(n>>4)%(H-1)===0)break;m.e=n;if(b[n]){m.c=b[n];break}}}
+  function gen(caps){const out=[],add=(f,t,x=0,p=0)=>{const m={f,t,x,p,c:x===1?-side:b[t],e:t};if(peel[t]&&x!==1&&x!==2)slip(m);out.push(m)};
     for(let s=0;s<W;s++){if(s&OFF)continue;const p=b[s]*side;if(p<=0)continue;
       if(p===1){const r=side>0?s>>4:H-1-(s>>4),put=(t,x)=>{if(r===H-2)for(const q of caps?[5]:[5,4,3,2])add(s,t,0,q);else add(s,t,x)};
         const u=s+16*side;if(!b[u]&&(!caps||r===H-2)){put(u,0);if(r===1&&!b[u+16*side])add(s,u+16*side,3)}
@@ -144,20 +152,22 @@ function engine(H=8,animal=false){
         if(cr&k&&!b[s+1]&&!b[s+2]&&!inCheck()&&!attacked(s+1,-side))add(s,s+2,2);
         if(cr&k*2&&!b[s-1]&&!b[s-2]&&!b[s-3]&&!inCheck()&&!attacked(s-1,-side))add(s,s-2,2)}}
     return out}
-  function make(m){log.push([m,cr,ep,half,b[m.f]]);const p=b[m.f],k=p*side;
-    half=k===1||m.c?0:half+1;b[m.t]=m.p?m.p*side:m.x===4?p-5*side:p;b[m.f]=0;ep=-1;
-    if(k===6)ks[side>0?0:1]=m.t;
+  function make(m){const gone=[];log.push([m,cr,ep,half,b[m.f],gone]);const p=b[m.f],k=p*side;
+    if(banana){for(let s=m.t;;s+=m.d){if(peel[s]){peel[s]=0;gone.push(s)}if(s===m.e)break}
+      if(m.x===2){const s=(m.f+m.t)/2;if(peel[s]){peel[s]=0;gone.push(s)}}if(m.c)peel[m.f]=1}
+    half=k===1||m.c?0:half+1;b[m.e]=m.p?m.p*side:m.x===4?p-5*side:p;b[m.f]=0;ep=-1;
+    if(k===6)ks[side>0?0:1]=m.e;
     if(m.x===1)b[m.t-16*side]=0;
     if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=(animal?9:4)*side;b[r?m.t+1:m.t-2]=0}
-    if(m.x===3&&[m.t-1,m.t+1].some(s=>!(s&OFF)&&b[s]===-side))ep=m.f+16*side;
-    cr&=(MASK[m.f]??15)&(MASK[m.t]??15);side=-side}
-  function undo(){const[m,c,e,h,p]=log.pop();side=-side;cr=c;ep=e;half=h;b[m.f]=p;b[m.t]=m.x===1?0:m.c;
+    if(m.x===3&&m.e===m.t&&[m.t-1,m.t+1].some(s=>!(s&OFF)&&b[s]===-side))ep=m.f+16*side;
+    cr&=(MASK[m.f]??15)&(MASK[m.e]??15);side=-side}
+  function undo(){const[m,c,e,h,p,gone]=log.pop();if(banana){if(m.c)peel[m.f]=0;for(const s of gone)peel[s]=1}side=-side;cr=c;ep=e;half=h;b[m.f]=p;b[m.e]=m.x===1?0:m.c;
     if(p*side===6)ks[side>0?0:1]=m.f;
     if(m.x===1)b[m.t-16*side]=-side;
     if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=0;b[r?m.t+1:m.t-2]=4*side}}
   const ok=()=>!attacked(ks[side>0?1:0],side); // after make: did the mover leave their king safe?
   const legal=()=>gen().filter(m=>{make(m);const r=ok();undo();return r});
-  const key=()=>b.join('')+side+'/'+cr+'/'+ep;
+  const key=()=>b.join('')+side+'/'+cr+'/'+ep+(banana?peel.join(''):'');
   const RISE=[0,0,4,10,22,45,80,80],ADV=Array.from({length:H},(_,r)=>{const x=1+(r-1)*5/(H-3),i=x|0;return RISE[i]+(RISE[i+1]-RISE[i])*(x-i)}),HOME=[20,30,15,-5,0,-5,30,20];
   function evaluate(){let e=0,heavy=0,bw=0,bb=0;const pcs=[];
     for(let s=0;s<W;s++){if(s&OFF){s+=7;continue}const p=b[s];if(!p)continue;const a=Math.abs(p);
@@ -188,7 +198,7 @@ function engine(H=8,animal=false){
       for(const m of root){make(m);const s=(seen[key()]?0:-search(d-1,-1e6,noise?1e6:-al,1))+(Math.random()-.5)*2*noise;undo();if(s>al){al=s;top=m}}
       best=top;root=[top,...root.filter(m=>m!==top)];if(Math.abs(al)>9e4)break}}catch(e){if(e!=='time')throw e;while(log.length>from)undo()}
     return{f:best.f,t:best.t,p:best.p}}
-  return{b,load,gen,make,undo,ok,legal,key,inCheck,think,strength,get side(){return side},get half(){return half},king:()=>ks[side>0?0:1]}}
+  return{b,peel,load,gen,make,undo,ok,legal,key,inCheck,think,strength,get side(){return side},get half(){return half},king:()=>ks[side>0?0:1]}}
 </script>
 <script src="bots.js?v=5"></script>
 <script src="boards.js?v=5"></script>
@@ -196,7 +206,7 @@ function engine(H=8,animal=false){
 <script src="chat.js?v=5"></script>
 <script>
 {
-const $=i=>document.getElementById(i),BOARD={'':engine(),long:engine(16),animal:engine(8,true)},VALUE=[0,1,3,3,5,9,0],kind=p=>Math.abs(p)>6?Math.abs(p)-5:Math.abs(p),NAMES=['','pawn','knight','bishop','rook','queen','king'];
+const $=i=>document.getElementById(i),BOARD={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true)},VALUE=[0,1,3,3,5,9,0],kind=p=>Math.abs(p)>6?Math.abs(p)-5:Math.abs(p),NAMES=['','pawn','knight','bishop','rook','queen','king'];
 const SHAPE=['',
  '<path d="M18.5 19h8q0 8 5.5 14h-19q5.500-6 5.500-14z"/><circle cx="22.500" cy="13.500" r="6"/><path d="M16 19.500h13"/>',
  '<path d="M13.500 33q-.5-7 8-13-4 1-7 4.500-3 1.500-5.500-2 .5-5 5-9.500l1.500-6.500 4 3.200q13 .3 14 13.300.4 6-1 10z"/><path d="M24 13.500q5 3 5 11" fill="none"/><circle cx="18" cy="14.500" r="1" class="dot"/>',
@@ -206,10 +216,14 @@ const SHAPE=['',
  '<path d="M22.500 11q5 1 4 7 4.500-4 9-1.500 5 4 0 11l-3 5.500h-20l-3-5.500q-5-7 0-11 4.500-2.500 9 1.500-1-6 4-7z"/><path d="M22.500 3.500v8M18.800 6.800h7.400" class="cross"/><path d="M22.500 18v11M12.500 29h20"/>'];
 let H=8,E=BOARD['']; // ranks on the board in play, and the rules of the mod in play
 let set=-1; // the theme whose chess set is in play, or -1 for the plain one
-const piece=p=>{if(set>=0)return themedPiece(p,set);const w=p>0,a=Math.abs(p);return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fffaf0':'#2b2026'}" stroke="${w?'#3a2024':'#0d080a'}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><g ${w?'':'style="stroke:#e9cdb4;stroke-width:1.1"'}>${SHAPE[a].replace('class="dot"',`fill="${w?'#3a2024':'#e9cdb4'}"`)}<path d="M10 39.500v-3q0-3.500 4-3.500h17q4 0 4 3.500v3z"/></g></svg>`};
+// Banana Chess: googly eyes and a tongue for each piece, and the peel itself.
+const googly=a=>{const[x,y,k]=[0,[22.5,16.5,.8],[19.5,15.5,.9],[22.5,18,.95],[22.5,20,1.1],[22.5,23,1.1],[22.5,21.5,1.1]][a],eye=(X,dx,dy)=>`<circle cx="${X}" cy="0" r="4" fill="#fff" stroke="#1a1014" stroke-width="1"/><circle cx="${X+dx}" cy="${dy}" r="1.900" fill="#1a1014" stroke="none"/>`;
+  return`<g transform="translate(${x} ${y})scale(${k})">${eye(-4,1.500,-1.300)}${eye(4,-.6,1.700)}<path d="M-3.500 5.500q3.500 3 7 0" fill="none" stroke="#1a1014" stroke-width="1.300"/><path d="M0 6.900v2.300q1.500 1.700 3 0V6.200z" fill="#ff5a7a" stroke="#1a1014" stroke-width=".7"/></g>`};
+const PEEL='<svg class="peel" viewBox="0 0 45 45" aria-hidden="true" fill="#ffdf2e" stroke="#5a3c08" stroke-width="1.600" stroke-linejoin="round"><path d="M20 12l1-4.500h3.500L25 12q1 8 4 11 5 4 11 5-3 5.500-9.500 3.500-3-1-5-3.500 1 6-3 11-4-4.500-3-11-3 3-6 3.500-5.500 1-8.500-4 7-1 11-5 2.500-3 3-10.500z"/><path d="M21 7.500h3.500" stroke-width="3"/><path d="M22.500 14v11M27 25q4 4 9 4.500M18 25q-4 3.500-8.500 3.500" fill="none" stroke="#c99a10" stroke-width="1.200"/></svg>';
+const piece=p=>{if(set>=0)return themedPiece(p,set);const w=p>0,a=Math.abs(p);return`<svg viewBox="0 0 45 45" aria-hidden="true" fill="${w?'#fffaf0':'#2b2026'}" stroke="${w?'#3a2024':'#0d080a'}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"><g ${w?'':'style="stroke:#e9cdb4;stroke-width:1.1"'}>${SHAPE[a].replace('class="dot"',`fill="${w?'#3a2024':'#e9cdb4'}"`)}<path d="M10 39.500v-3q0-3.500 4-3.500h17q4 0 4 3.500v3z"/></g>${set===-2?googly(a):''}</svg>`};
 const sqName=s=>'abcdefgh'[s&7]+((s>>4)+1);
 let mv=[],prev=null,made=[],sans=[],seen={},legal=[],sel=-1,flip=false,hint=null,over='',job=0,busy=false,drag=null,sq={},bot=0,mod='',games={},open=false;
-const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
+const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
 const mode=()=>+$('mode').value,human=()=>!over&&(!mode()||E.side===mode());
 const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1});
 
@@ -217,7 +231,7 @@ function san(m){const p=kind(E.b[m.f]);let s;
   if(m.x===2)s=m.t>m.f?'O-O':'O-O-O';
   else{const twins=p>1?legal.filter(o=>o.t===m.t&&o.f!==m.f&&kind(E.b[o.f])===p):[];
     const file=twins.length&&(!twins.some(o=>(o.f&7)===(m.f&7))||twins.some(o=>o.f>>4===m.f>>4)),rank=twins.some(o=>(o.f&7)===(m.f&7));
-    s='  NBRQK'[p].trim()+(file||(p===1&&m.c)?sqName(m.f)[0]:'')+(rank?sqName(m.f)[1]:'')+(m.c?'x':'')+sqName(m.t)+(m.p?'='+' NBRQ'[m.p-1]:'')}
+    s='  NBRQK'[p].trim()+(file||(p===1&&m.c&&m.e===m.t)?sqName(m.f)[0]:'')+(rank?sqName(m.f)[1]:'')+(m.c&&m.e===m.t?'x':'')+sqName(m.t)+(m.e!==m.t?'~'+(m.c?'x':'')+sqName(m.e):'')+(m.p?'='+' NBRQ'[m.p-1]:'')}
   E.make(m);if(E.inCheck())s+=E.legal().length?'+':'#';E.undo();return s}
 function apply(f,t,p){const m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);if(!m)return false;
   sans.push(san(m));E.make(m);made.push(m);const k=E.key();seen[k]=(seen[k]||0)+1;legal=E.legal();
@@ -249,14 +263,18 @@ function banter(){const m=made[made.length-1],yours=E.side!==mode(),chk=E.inChec
 function rebuild(list){job++;furl();busy=false;sel=-1;hint=null;$('promo').hidden=true;E.load();mv=[];made=[];sans=[];over='';legal=E.legal();seen={[E.key()]:1};
   for(const m of Array.isArray(list)?list:[]){if(over||!apply(...m))break;mv.push(m)}}
 // Castling in Animal Chess: a banner says what it did, and the elephant swells for a moment.
-function boast(){const m=made[made.length-1];if(mod!=='animal'||m?.x!==2)return;$('boast')?.remove();
-  $('board').insertAdjacentHTML('beforeend',`<div id="boast" role="status"><b>Elephant’s reward!</b>Once, it can move like a bishop, up to 3 squares</div>`);
-  const b=$('boast');setTimeout(()=>b.remove(),3200);
+function banner(title,text,pop){$('boast')?.remove();$('board').insertAdjacentHTML('beforeend',`<div id="boast" role="status"><b>${title}</b>${text}</div>`);
+  const b=$('boast');if(pop){b.className='pop';b.style.left=Math.min(82,Math.max(18,(pop.offsetLeft+pop.offsetWidth/2)/$('board').clientWidth*100))+'%';b.style.top=pop.offsetTop+'px'}
+  setTimeout(()=>b.remove(),pop?1600:3200)}
+function boast(){const m=made[made.length-1];if(m?.on)return banner(m.e===m.t?'Bonk!':m.c?'Splat!':['Whoops!','Wheee!','Slippery!'][made.length%3],'',sq[m.e]);if(mod!=='animal'||m?.x!==2)return;
+  banner('Elephant’s reward!','Once, it can move like a bishop, up to 3 squares');
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=sq[m.t>m.f?m.t-1:m.t+1];e.style.zIndex=5;
     const a=e.querySelector('svg').animate([{transform:'none'},{transform:'scale(1.6)'},{transform:'none'}],{delay:240,duration:700,easing:'ease-in-out'});a.onfinish=a.oncancel=()=>e.style.zIndex=''}}
 function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
-  if(slide&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const a=sq[f].getBoundingClientRect(),z=sq[t].getBoundingClientRect();
-    sq[t].style.zIndex=4;const an=sq[t].querySelector('svg').animate([{transform:`translate(${a.x-z.x}px,${a.y-z.y}px)`},{transform:'none'}],{duration:220,easing:'ease-out'});an.onfinish=an.oncancel=()=>sq[t].style.zIndex=''}
+  const end=made[made.length-1].e;
+  if((slide||end!==t)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const z=sq[end].getBoundingClientRect(),from=(s,turn)=>{const a=sq[s].getBoundingClientRect();return{transform:`translate(${a.x-z.x}px,${a.y-z.y}px) rotate(${turn}deg)`}};
+    const path=[...slide?[from(f,0)]:[],...end!==t?[from(t,0)]:[],from(end,end!==t?720:0)];
+    sq[end].style.zIndex=4;const an=sq[end].querySelector('svg').animate(path,{duration:end!==t?750:220,easing:'ease-out'});an.onfinish=an.oncancel=()=>sq[end].style.zIndex=''}
   if(over.startsWith('Checkmate'))finale();else{boast();next()}}
 function ask(how,done){const id=++job,at=Date.now();busy=true;render();
   worker.onmessage=({data})=>{if(data.id===id)setTimeout(()=>{if(id!==job)return;busy=false;done(data.m)},Math.max(0,450-(Date.now()-at)))};
@@ -289,9 +307,9 @@ function layout(){for(const s in sq)sq[s].remove();
     e.tabIndex=i===n-8?0:-1;e.lab=(i%8?'':`<span class="r">${r+1}</span>`)+(i<n-8?'':`<span class="f">${'abcdefgh'[f]}</span>`);$('board').append(e)}}
 function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f===sel),chk=E.inCheck();
   for(const s in sq){const e=sq[s],p=E.b[s],n=+s,t=to.find(m=>m.t===n);
-    e.className=[e.base,last&&(last.f===n||last.t===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&'cap',t&&t.x===4&&'once',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
-    if(e.p!==p){e.innerHTML=e.lab+(p?piece(p):'');e.p=p}
-    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+NAMES[kind(p)]+(Math.abs(p)>6?', special move ready':''):'empty'}${t?t.x===4?', special move, once only':', legal move':''}`)}
+    e.className=[e.base,last&&(last.f===n||last.e===n)&&'last',n===sel&&'sel',t&&'to',t&&t.c&&t.e===n&&'cap',t?.on&&'slip',to.some(m=>m.e===n&&m.t!==n)&&'land',t&&t.x===4&&'once',hint&&(hint.f===n||hint.t===n)&&'hint',chk&&n===E.king()&&'check',human()&&p*E.side>0&&'mine'].filter(Boolean).join(' ');
+    const has=p||(E.peel[n]?'peel':0);if(e.p!==has){e.innerHTML=e.lab+(p?piece(p):has?PEEL:'');e.p=has}
+    e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+NAMES[kind(p)]+(Math.abs(p)>6?', special move ready':''):E.peel[n]?'banana peel':'empty'}${t?t.e!==n?`, slips to ${sqName(t.e)}`:t.x===4?', special move, once only':', legal move':''}`)}
   const who=E.side>0?'White':'Black';
   $('status').textContent=over||(busy&&!human()?BOTS[bot][0]+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':''));
   const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*VALUE[kind(p)],0);
@@ -325,12 +343,13 @@ const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),document.queryS
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t,H))};
 // Open a board against bot i, picking up an unfinished game with it.
 // 'long' is the usual pieces and rules on a board 8 wide and 16 long; 'animal' has animals for pieces, and each
-// starting knight and bishop has a small extra move it can use once. Castling does something too: see engine().
+// starting knight and bishop has a small extra move it can use once. Castling does something too: see engine(),
+// which also has the rules of 'banana', where pieces slip on peels.
 // Stockfish only knows normal chess, so with a mod Gilad The Master uses the built-in search.
-const MODS={animal:'Animal Chess',long:'Long Chess'};
+const MODS={animal:'Animal Chess',long:'Long Chess',banana:'Banana Chess'};
 const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[m];$('play').classList.toggle('long',H>8);$('leave').textContent=m?'Mods':'All bots'};
 function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&!m)wake().catch(()=>{});
-  dress(Math.min(i/6|0,THEMES.length-1));if(m==='animal')set=9;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);next()}
+  dress(Math.min(i/6|0,THEMES.length-1));if(m)set=m==='animal'?9:m==='banana'?-2:set;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode}
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot,d.mod)}
@@ -341,7 +360,7 @@ $('grid').innerHTML=tiles;
 $('grid').onclick=e=>{const k=e.target.closest('button');if(k)enter(+k.dataset.i)};
 $('start1').onclick=()=>show($('squares'));$('back').onclick=()=>show($('lobby'));
 // Mods screen: choose one bot and one mod, then Play. Squares without a name are for mods still to come.
-$('tiles').innerHTML=['animal','long','',''].map((m,i)=>`<button class="mod" ${m?`data-m="${m}" aria-pressed="false"`:''} aria-label="${MODS[m]||'Empty square '+(i+1)}">${m?`<span>${MODS[m].replace(' ','<br>')}</span>`:''}</button>`).join('')+`<div id="rivals" class="grid">${tiles}</div>`;
+$('tiles').innerHTML=['animal','long','banana',''].map((m,i)=>`<button class="mod" ${m?`data-m="${m}" aria-pressed="false"`:''} aria-label="${MODS[m]||'Empty square '+(i+1)}">${m?`<span>${MODS[m].replace(' ','<br>')}</span>`:''}</button>`).join('')+`<div id="rivals" class="grid">${tiles}</div>`;
 let rival=-1,want='';
 const choose=()=>{for(const k of $('tiles').querySelectorAll('[data-i],[data-m]'))k.setAttribute('aria-pressed',k.dataset.m?k.dataset.m===want:+k.dataset.i===rival);
   $('go').disabled=rival<0||!want;$('pick').textContent=rival<0?want?'Now pick a bot':'Pick a bot and a mod':BOTS[rival][0]+(want?', '+MODS[want]:'. Now pick a mod')};
