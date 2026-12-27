@@ -76,6 +76,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 /* Lettered like the title and widened to run most of the way across the button. */
 #lobby nav span{display:block;letter-spacing:.06em;margin-right:-.06em;transform:translateY(-.05em) scaleX(1.72)}
 #lobby #start2 span{transform:translateY(-.05em) scaleX(1.44)}
+#lobby #start3 span{font-size:31px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.1em) scaleX(1.8)}
 #rank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:14px solid var(--deep)}
 #rank span{aspect-ratio:1;padding:6%;background:var(--dark)}#rank span:nth-child(even){background:var(--light)}#rank svg{display:block;width:100%}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
@@ -97,7 +98,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
 .grid [data-i="54"]{grid-column:3/5}
 </style></head><body>
-<section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3" aria-label="Blank button 3"></button></nav></div><div id="rank" style="padding:0"></div></section>
+<section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><div id="rank" style="padding:0"></div></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid" class="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1><p id="pick" role="status"></p><button id="go">Play</button></header><div id="tiles"></div></section>
 <main hidden>
