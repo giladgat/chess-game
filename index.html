@@ -3,7 +3,7 @@
 <title>Red table chess</title>
 <meta name="claude:search" content="A chess game against 55 illustrated bots in nine themes: fantasy, vampire, Christmas, medieval, robotic, living objects, ocean, anime and grandmasters. They get harder from top to bottom. Pick a flat cartoon portrait from the grid to play it on a board and with a chess set drawn to match its theme, by drag or tap, as White or Black, with hints, undo and a move list. Each bot chats in its own voice during the game. Also known as: chess vs computer, chess bots, bot ladder.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel+Decorative:wght@900&family=Figtree:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#7d1a22;--deep:#4c0d14;--ink:#fff3e2;--light:#f4e2c8;--dark:#c2473d;--gold:#ffc83d;--onlight:#9c2f28;--ondark:#ffe9d2;--mark:#ffc83d}
 *{box-sizing:border-box;min-width:0}
@@ -70,15 +70,15 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 /* On a phone the bubble gets its own row, tall enough for two lines so the board never jumps. */
 @media(max-width:700px){#foe{flex-wrap:wrap}#foe>div:not(#say){flex:1 1 0}#say{flex:1 0 100%;max-width:none;margin:0;min-height:62px;display:flex;align-items:center;transform-origin:130px top}#say::before{left:130px;top:-11px;margin:0;border:8px solid transparent;border-top:0;border-bottom:12px solid #fff8ec}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
-#lobby{min-height:100dvh;display:grid;grid-template-rows:1fr auto;text-align:center}
+#lobby{overflow-x:clip;min-height:100dvh;display:grid;grid-template-rows:1fr auto;text-align:center}
 #lobby>div{align-self:center;padding:32px 16px}#lobby h1{font-size:clamp(52px,12vw,96px)}
 #lobby nav{display:grid;gap:14px;width:min(300px,100%);margin:28px auto 0}#lobby nav button{height:76px;padding:0;background:var(--gold);color:var(--bg);font:400 66px/1 "Abril Fatface",Georgia,serif}
 /* Lettered like the title and widened to run most of the way across the button. */
 #lobby nav span{display:block;letter-spacing:.06em;margin-right:-.06em;transform:translateY(-.05em) scaleX(1.72)}
 #lobby #start2 span{transform:translateY(-.05em) scaleX(1.44)}
 #lobby #start3 span{font-size:31px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.1em) scaleX(1.8)}
-#rank{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:14px solid var(--deep)}
-#rank span{aspect-ratio:1;padding:6%;background:var(--dark)}#rank span:nth-child(even){background:var(--light)}#rank svg{display:block;width:100%}
+/* The player's name, shrunk by royal() until it fits. */
+#royal{justify-self:center;width:auto;max-width:100%;height:clamp(96px,20vh,150px);margin-bottom:24px;padding:0 16px;background:none;color:var(--gold);font:900 96px/1 "Cinzel Decorative","Abril Fatface",Georgia,serif;white-space:nowrap;text-shadow:0 3px 0 #0007}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
 /* Mods screen: the four squares in a line down the left, and a scroller with the bots on the right. */
 #mods{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;padding:16px;--t:min((100dvh - 128px)/4,200px)}
@@ -121,7 +121,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 @media(max-width:700px){#sheet{grid-template-columns:minmax(0,1fr)}}
 .nodots .sq.to::after{display:none}.nodots .sq.land{box-shadow:none}.nocoords .sq span{display:none}
 </style></head><body>
-<section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><div id="rank" style="padding:0"></div></section>
+<section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><button id="royal"></button></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid" class="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1><p id="pick" role="status"></p><button id="go">Play</button></header><div id="tiles"></div></section>
 <div id="scene"></div>
@@ -387,7 +387,10 @@ $('undo').onclick=()=>{if(!mv.length&&prev){const p=prev;prev=null;rebuild(p);if
 $('hint').onclick=()=>ask({max:30,ms:1800,noise:0,slip:0},m=>{hint=m;sel=-1;render();$('status').textContent=`Try ${sqName(m.f)} to ${sqName(m.t)}`});
 $('flip').onclick=()=>{if($('flag'))return;flip=!flip;layout();render()};
 $('mode').onchange=()=>{job++;furl();busy=false;sel=-1;hint=null;$('promo').hidden=true;if(mode()){flip=mode()<0;layout()}render();next()};
-const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),...document.querySelectorAll('.page'),document.querySelector('main')])e.hidden=e!==id;scrollTo(0,0)};
+const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),...document.querySelectorAll('.page'),document.querySelector('main')])e.hidden=e!==id;royal();scrollTo(0,0)};
+// The player's name on the home screen; pressing it opens Profile, and so does the invitation shown while there is no name.
+function royal(){const e=$('royal');if($('lobby').hidden)return;e.textContent=opts.name||'Add your name';e.style.fontSize='';const w=document.documentElement.clientWidth-32,size=parseFloat(getComputedStyle(e).fontSize)*(opts.name?1:.5),r=document.createRange();r.selectNodeContents(e);
+  e.style.fontSize=Math.min(size,96*w/r.getBoundingClientRect().width)+'px'}
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t,H))};
 // Open a board against bot i, picking up an unfinished game with it.
@@ -403,7 +406,7 @@ function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-
   if(d?.games){games=d.games;$('mode').value=d.mode;tally={...tally,...d.tally};scored=d.scored||{};Object.assign(opts,d.opts)}
   fit();
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot,d.mod)}
-const fit=()=>{document.body.classList.toggle('nodots',!opts.dots);document.body.classList.toggle('nocoords',!opts.coords);$('scene').innerHTML=SCENES[opts.view]?scene(opts.view):''};
+const fit=()=>{document.body.classList.toggle('nodots',!opts.dots);document.body.classList.toggle('nocoords',!opts.coords);$('scene').innerHTML=SCENES[opts.view]?scene(opts.view):'';royal()};
 const hot=window.claude?.hot;hot?.snapshot?.(state);
 // Start screen: #start1 opens the page of bots, #start2 opens the mods, #start3 opens stats and settings.
 const tiles=BOTS.map((b,i)=>`${i%6||i>53?'':`<h2>${THEMES[i/6][0]}</h2>`}<button data-i="${i}" aria-label="${b[0]}, ${b[1]}, bot ${i+1} of ${BOTS.length}" title="${b[0]}, ${b[1]}">${face(i)}<span>${b[0]}</span></button>`).join('');
@@ -448,7 +451,8 @@ $('call').oninput=()=>{opts.name=$('call').value.trim();store()};
 $('faces').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=+k.dataset.p;opts.pic=opts.pic===i?-1:i;store();faces();$('faces').children[i].focus()};
 const exit=to=>{furl();quiet();dress();open=false;job++;busy=false;show(to)};
 $('leave').onclick=()=>{if(mod){exit($('mods'));$('go').focus();return}exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
-$('rank').innerHTML=[4,2,3,5,6,3,2,4].map(p=>`<span>${piece(p)}</span>`).join('');
+$('royal').onclick=()=>visit('profile');
+addEventListener('resize',royal);document.fonts?.ready.then(royal);document.fonts?.addEventListener('loadingdone',royal);
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
 </script></body></html>
