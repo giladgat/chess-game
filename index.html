@@ -28,7 +28,7 @@ h1{font-size:40px}#status{font-size:28px;min-height:1.1em}
 .sq.to::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#1a0a10d0;box-shadow:0 0 0 2px #ffffffa0;pointer-events:none}
 .sq.to.cap::after{inset:5%;background:none;border:4px solid #1a0a10d0}
 #boast{position:absolute;left:10%;right:10%;top:50%;translate:0 -50%;z-index:6;pointer-events:none;padding:.6em;border-radius:10px;background:#1a0a10ee;color:#fff;text-align:center;animation:boast 3.2s both}#boast b{display:block;color:#ffd23d;font:400 1.9em/1.15 "Abril Fatface",Georgia,serif}@keyframes boast{0%,100%{opacity:0}8%,85%{opacity:1}}
-.sq.to.once::after{background:#ff7a1a;box-shadow:0 0 0 2px #fff}
+.sq.to.once::after{background:#ff7a1a;box-shadow:0 0 0 2px #fff}.sq.to.cap.once::after{background:none;border-color:#ff7a1a}
 .sq span{position:absolute;pointer-events:none;line-height:1}.sq .r{left:3px;top:3px}.sq .f{right:3px;bottom:3px}
 /* Checkmate: the losing king's cross is knocked off and a white flag goes up in its place. */
 .mated{z-index:6}.mated .topper{transform-box:fill-box;transform-origin:center;animation:knock 1s .5s cubic-bezier(.3,0,.7,1) forwards}
@@ -112,24 +112,23 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 // H is the number of ranks: 8, or 16 for long chess. Squares are rank*16+file, and s&OFF is non-zero off the board. Pieces: 1 pawn 2 knight 3 bishop 4 rook 5 queen 6 king; negative = black.
 // animal: Animal Chess. Each starting knight (piece 7) and bishop (piece 8) has one extra move to spend, only onto an empty
 // square: the knight a longer 3-by-1 leap, the bishop one step straight. After it they are a plain 2 or 3.
-// Castling long gives that rook (piece 9) one diagonal step of the same kind. Castling short is a roar: the other side can't
-// capture on its next turn, unless it is in check.
+// A rook that has castled (piece 9) can once move like a bishop, up to 3 squares, captures and checks included; then it is a 4.
 function engine(H=8,animal=false){
-  const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,320,330,500,900,0,335,345,515];
+  const W=H*16,T=W-16,OFF=H>8?~0xf7:~0x77,b=new Int8Array(W),ks=[4,T+4],VAL=[0,100,320,330,500,900,0,335,345,560];
   const N=[14,18,31,33,-14,-18,-31,-33],D=[15,17,-15,-17],R=[1,-1,16,-16],Q=[...D,...R],FAR=[13,19,47,49,-13,-19,-47,-49];
   const MASK={0:13,4:12,7:14,[T]:7,[T+4]:3,[T+7]:11};
-  let side=1,cr=15,ep=-1,half=0,roar=0,log=[];
+  let side=1,cr=15,ep=-1,half=0,log=[];
   function load(fen=`rnbqkbnr/pppppppp/${'8/'.repeat(H-4)}PPPPPPPP/RNBQKBNR w KQkq - 0 1`){
     const p=fen.split(' ');b.fill(0);log=[];
     p[0].split('/').forEach((row,i)=>{let s=(H-1-i)*16;for(const c of row){if(+c){s+=+c;continue}
       const t=' pnbrqk'.indexOf(c.toLowerCase()),w=c!==c.toLowerCase();b[s]=(animal&&(t===2||t===3)?t+5:t)*(w?1:-1);if(t===6)ks[w?0:1]=s;s++}});
     side=p[1]==='w'?1:-1;cr=[...'KQkq'].reduce((a,c,i)=>a|(p[2].includes(c)?1<<i:0),0);
-    ep=p[3]==='-'?-1:(p[3][1]-1)*16+p[3].charCodeAt(0)-97;half=+p[4]||0;roar=0}
+    ep=p[3]==='-'?-1:(p[3][1]-1)*16+p[3].charCodeAt(0)-97;half=+p[4]||0}
   function attacked(s,by){
     for(const d of[15,17]){const f=s-by*d;if(!(f&OFF)&&b[f]===by)return true}
     for(const d of N)if(!((s+d)&OFF)&&(b[s+d]===2*by||b[s+d]===7*by))return true;
     for(let i=0;i<8;i++){let t=s+Q[i],n=1;while(!(t&OFF)){const p=b[t]*by;
-      if(p){if(p===5||(i<4?p===3||p===8:p===4||p===9)||(n===1&&p===6))return true;break}t+=Q[i];n++}}
+      if(p){if(p===5||(i<4?p===3||p===8||p===9&&n<4:p===4||p===9)||(n===1&&p===6))return true;break}t+=Q[i];n++}}
     return false}
   const inCheck=()=>attacked(ks[side>0?0:1],-side);
   function gen(caps){const out=[],add=(f,t,x=0,p=0)=>out.push({f,t,x,p,c:x===1?-side:b[t]});
@@ -137,27 +136,28 @@ function engine(H=8,animal=false){
       if(p===1){const r=side>0?s>>4:H-1-(s>>4),put=(t,x)=>{if(r===H-2)for(const q of caps?[5]:[5,4,3,2])add(s,t,0,q);else add(s,t,x)};
         const u=s+16*side;if(!b[u]&&(!caps||r===H-2)){put(u,0);if(r===1&&!b[u+16*side])add(s,u+16*side,3)}
         for(const d of[u-1,u+1])if(!(d&OFF)){if(b[d]*side<0)put(d,0);else if(d===ep)add(s,d,1)}continue}
-      if(p>6&&!caps)for(const d of p===7?FAR:p===8?R:D)if(!((s+d)&OFF)&&!b[s+d])add(s,s+d,4);
+      if((p===7||p===8)&&!caps)for(const d of p===7?FAR:R)if(!((s+d)&OFF)&&!b[s+d])add(s,s+d,4);
+      if(p===9)for(const d of D)for(let t=s+d,n=0;n<3&&!(t&OFF);n++,t+=d){const q=b[t]*side;if(q<0||!q&&!caps)add(s,t,4);if(q)break}
       const leap=p===2||p===7||p===6;for(const d of p===2||p===7?N:p===3||p===8?D:p===4||p===9?R:Q){let t=s+d;while(!(t&OFF)){const q=b[t]*side;
         if(q>0)break;if(q||!caps)add(s,t);if(q||leap)break;t+=d}}
       if(p===6&&!caps){const k=side>0?1:4;
         if(cr&k&&!b[s+1]&&!b[s+2]&&!inCheck()&&!attacked(s+1,-side))add(s,s+2,2);
         if(cr&k*2&&!b[s-1]&&!b[s-2]&&!b[s-3]&&!inCheck()&&!attacked(s-1,-side))add(s,s-2,2)}}
-    return roar&&!inCheck()?out.filter(m=>!m.c):out}
-  function make(m){log.push([m,cr,ep,half,b[m.f],roar]);roar=0;const p=b[m.f],k=p*side;
+    return out}
+  function make(m){log.push([m,cr,ep,half,b[m.f]]);const p=b[m.f],k=p*side;
     half=k===1||m.c?0:half+1;b[m.t]=m.p?m.p*side:m.x===4?p-5*side:p;b[m.f]=0;ep=-1;
     if(k===6)ks[side>0?0:1]=m.t;
     if(m.x===1)b[m.t-16*side]=0;
-    if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=(animal&&!r?9:4)*side;b[r?m.t+1:m.t-2]=0;if(animal&&r)roar=1}
+    if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=(animal?9:4)*side;b[r?m.t+1:m.t-2]=0}
     if(m.x===3&&[m.t-1,m.t+1].some(s=>!(s&OFF)&&b[s]===-side))ep=m.f+16*side;
     cr&=(MASK[m.f]??15)&(MASK[m.t]??15);side=-side}
-  function undo(){const[m,c,e,h,p,q]=log.pop();roar=q;side=-side;cr=c;ep=e;half=h;b[m.f]=p;b[m.t]=m.x===1?0:m.c;
+  function undo(){const[m,c,e,h,p]=log.pop();side=-side;cr=c;ep=e;half=h;b[m.f]=p;b[m.t]=m.x===1?0:m.c;
     if(p*side===6)ks[side>0?0:1]=m.f;
     if(m.x===1)b[m.t-16*side]=-side;
     if(m.x===2){const r=m.t>m.f;b[r?m.t-1:m.t+1]=0;b[r?m.t+1:m.t-2]=4*side}}
   const ok=()=>!attacked(ks[side>0?1:0],side); // after make: did the mover leave their king safe?
   const legal=()=>gen().filter(m=>{make(m);const r=ok();undo();return r});
-  const key=()=>b.join('')+side+'/'+cr+'/'+ep+(roar?'!':'');
+  const key=()=>b.join('')+side+'/'+cr+'/'+ep;
   const RISE=[0,0,4,10,22,45,80,80],ADV=Array.from({length:H},(_,r)=>{const x=1+(r-1)*5/(H-3),i=x|0;return RISE[i]+(RISE[i+1]-RISE[i])*(x-i)}),HOME=[20,30,15,-5,0,-5,30,20];
   function evaluate(){let e=0,heavy=0,bw=0,bb=0;const pcs=[];
     for(let s=0;s<W;s++){if(s&OFF){s+=7;continue}const p=b[s];if(!p)continue;const a=Math.abs(p);
@@ -188,7 +188,7 @@ function engine(H=8,animal=false){
       for(const m of root){make(m);const s=(seen[key()]?0:-search(d-1,-1e6,noise?1e6:-al,1))+(Math.random()-.5)*2*noise;undo();if(s>al){al=s;top=m}}
       best=top;root=[top,...root.filter(m=>m!==top)];if(Math.abs(al)>9e4)break}}catch(e){if(e!=='time')throw e;while(log.length>from)undo()}
     return{f:best.f,t:best.t,p:best.p}}
-  return{b,load,gen,make,undo,ok,legal,key,inCheck,think,strength,get side(){return side},get half(){return half},get roar(){return roar},king:()=>ks[side>0?0:1]}}
+  return{b,load,gen,make,undo,ok,legal,key,inCheck,think,strength,get side(){return side},get half(){return half},king:()=>ks[side>0?0:1]}}
 </script>
 <script src="bots.js?v=5"></script>
 <script src="boards.js?v=5"></script>
@@ -248,11 +248,11 @@ function banter(){const m=made[made.length-1],yours=E.side!==mode(),chk=E.inChec
   else if(!yours&&Math.random()<.4)say([7,8,9])}
 function rebuild(list){job++;furl();busy=false;sel=-1;hint=null;$('promo').hidden=true;E.load();mv=[];made=[];sans=[];over='';legal=E.legal();seen={[E.key()]:1};
   for(const m of Array.isArray(list)?list:[]){if(over||!apply(...m))break;mv.push(m)}}
-// Castling in Animal Chess: a banner says what it did, and the lion or the elephant swells for a moment.
-function boast(){const m=made[made.length-1];if(mod!=='animal'||m?.x!==2)return;const short=m.t>m.f;$('boast')?.remove();
-  $('board').insertAdjacentHTML('beforeend',`<div id="boast" role="status"><b>${short?'Lion’s roar!':'Elephant’s reward!'}</b>${short?'The enemy can’t capture next turn':'One diagonal step, use it once'}</div>`);
+// Castling in Animal Chess: a banner says what it did, and the elephant swells for a moment.
+function boast(){const m=made[made.length-1];if(mod!=='animal'||m?.x!==2)return;$('boast')?.remove();
+  $('board').insertAdjacentHTML('beforeend',`<div id="boast" role="status"><b>Elephant’s reward!</b>Once, it can move like a bishop, up to 3 squares</div>`);
   const b=$('boast');setTimeout(()=>b.remove(),3200);
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=sq[short?m.t:m.t+1];e.style.zIndex=5;
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=sq[m.t>m.f?m.t-1:m.t+1];e.style.zIndex=5;
     const a=e.querySelector('svg').animate([{transform:'none'},{transform:'scale(1.6)'},{transform:'none'}],{delay:240,duration:700,easing:'ease-in-out'});a.onfinish=a.oncancel=()=>e.style.zIndex=''}}
 function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
   if(slide&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const a=sq[f].getBoundingClientRect(),z=sq[t].getBoundingClientRect();
@@ -293,7 +293,7 @@ function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f
     if(e.p!==p){e.innerHTML=e.lab+(p?piece(p):'');e.p=p}
     e.setAttribute('aria-label',`${sqName(n)}, ${p?(p>0?'white ':'black ')+NAMES[kind(p)]+(Math.abs(p)>6?', special move ready':''):'empty'}${t?t.x===4?', special move, once only':', legal move':''}`)}
   const who=E.side>0?'White':'Black';
-  $('status').textContent=over||(busy&&!human()?BOTS[bot][0]+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':E.roar?', no captures this turn':''));
+  $('status').textContent=over||(busy&&!human()?BOTS[bot][0]+' is thinking':busy?'Finding a hint':(mode()?'Your move':who+' to move')+(chk?', in check':''));
   const lead=[...E.b].reduce((a,p)=>a+Math.sign(p)*VALUE[kind(p)],0);
   for(const[id,c]of[['top',flip?1:-1],['bottom',flip?-1:1]])$(id).innerHTML=`<b>${c>0?'White':'Black'}${mode()?c===mode()?' (you)':` (${BOTS[bot][0]})`:''}</b>`+made.filter(m=>m.c*c<0).map(m=>m.c).sort((x,y)=>kind(y)-kind(x)).map(piece).join('')+(lead*c>0?`<i>+${lead*c}</i>`:'');
   let h='';for(let i=0;i<sans.length;i+=2)h+=`<li><span>${i/2+1}.</span>${[i,i+1].map(j=>`<span class="${j===sans.length-1?'now':''}">${sans[j]||''}</span>`).join('')}</li>`;
