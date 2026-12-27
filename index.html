@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-
 #moves li{display:grid;grid-template-columns:2.5em 1fr 1fr}#moves li>:first-child{opacity:.75}
 #moves .now{color:var(--gold);font-weight:600}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px}aside{padding-top:40px}#moves{flex:1 1 200px;height:0;min-height:200px}}
-main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
+main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],#stats[hidden]{display:none}
 #squares{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:16px;padding:16px}#back{width:auto}
 .grid{align-self:center;justify-self:center;width:min(100%,960px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
 .grid button{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:4px;overflow:hidden;color:#2a0a0e;font-size:13px;line-height:1}
@@ -97,10 +97,23 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden]{display:none}
 .long .sq span{color:#fff;font-size:11px;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}.long .sq .r{left:auto;right:calc(100% + 1px);top:50%;transform:translateY(-50%);letter-spacing:-.5px}.long .sq .f{right:50%;bottom:auto;top:calc(100% + 1px);transform:translateX(50%)}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
 .grid [data-i="54"]{grid-column:3/5}
+/* Stats and settings. */
+#stats{min-height:100dvh;padding:16px}#stats header{display:flex;align-items:center;gap:20px}#stats header button{width:auto}#stats h1{font-size:32px}
+#sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;max-width:960px;margin:24px auto 40px}#sheet .wide{grid-column:1/-1}
+#sheet h2{margin:0 0 10px;font:400 24px/1.1 "Abril Fatface",Georgia,serif}#sheet p{margin:0}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.totals b{display:block;font:400 clamp(34px,9vw,60px)/1.05 "Abril Fatface",Georgia,serif;font-variant-numeric:lining-nums}
+.split{display:flex;gap:3px;height:14px;margin:14px 0 6px}.split i{border-radius:3px}
+#sheet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#sheet th{text-align:left;font-weight:600}#sheet thead th{font-size:14px;font-weight:400}#sheet td,#sheet th{padding:9px 0;border-bottom:1px solid #ffffff2e}#sheet th+th,#sheet td{text-align:right;width:4.2em}#sheet .facts td{width:auto}
+.beaten{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}.beaten span{position:relative;display:block}.beaten svg{display:block;width:100%;border-radius:5px}.beaten .not svg{filter:grayscale(1);opacity:.35}
+.beaten b{position:absolute;right:-4px;bottom:-4px;min-width:22px;padding:0 5px;border-radius:11px;background:var(--gold);color:#2a0a0e;font-size:14px;line-height:22px;text-align:center}
+#sheet label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid #ffffff2e;font-weight:600;cursor:pointer}#sheet input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--gold)}#wipe{margin-top:18px}
+@media(max-width:700px){#sheet{grid-template-columns:minmax(0,1fr)}#stats h1{font-size:26px}}
+.nodots .sq.to::after{display:none}.nodots .sq.land{box-shadow:none}.nocoords .sq span{display:none}
 </style></head><body>
 <section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><div id="rank" style="padding:0"></div></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid" class="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1><p id="pick" role="status"></p><button id="go">Play</button></header><div id="tiles"></div></section>
+<section id="stats" aria-label="Stats and Settings" hidden><header><button id="shut">Back</button><h1>Stats and Settings</h1></header><div id="sheet"></div></section>
 <main hidden>
 <div id="foe"><button id="leave">All bots</button><span id="pic"></span><div><h1 id="name"></h1><p id="rung"></p></div><div id="say" class="off" aria-live="polite"></div></div>
 <div id="play"><div class="side" id="top"></div><div id="board"><div id="promo" role="dialog" aria-label="Choose a promotion piece" hidden></div></div><div class="side" id="bottom"></div></div>
@@ -230,7 +243,15 @@ const sqName=s=>'abcdefgh'[s&7]+((s>>4)+1);
 let mv=[],prev=null,made=[],sans=[],seen={},legal=[],sel=-1,flip=false,hint=null,over='',job=0,busy=false,drag=null,sq={},bot=0,mod='',games={},open=false;
 const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true),dragon:engine(8,false,false,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
 const mode=()=>+$('mode').value,human=()=>!over&&(!mode()||E.side===mode());
-const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1});
+// tally: wins, losses and draws per game key (mod + bot), and streaks. scored marks games already counted, so undoing the last
+// move and winning again doesn't count twice.
+const blank=()=>({by:{},streak:0,best:0,fast:null});
+let tally=blank(),scored={},opts={chat:true,dots:true,coords:true};
+const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1,tally,scored,opts});
+const store=()=>{try{localStorage.setItem('chess-bots',JSON.stringify(state()))}catch{}};
+function score(){const k=mod+bot;if(!mode()||scored[k])return;scored[k]=1;const how=!over.startsWith('Checkmate')?2:E.side===mode()?1:0;(tally.by[k]??=[0,0,0])[how]++;
+  tally.streak=how?0:tally.streak+1;tally.best=Math.max(tally.best,tally.streak);
+  const n=Math.ceil(mv.length/2);if(!how&&!(tally.fast?.n<=n))tally.fast={n,k}}
 
 function san(m){const p=kind(E.b[m.f]);let s;
   if(m.x===2)s=m.t>m.f?'O-O':'O-O-O';
@@ -254,7 +275,7 @@ function finale(){const s=E.king(),id=job,col=flip?7-(s&7):s&7,row=flip?s>>4:H-1
 // The bot's speech bubble. Lines are not repeated until the bot has run out of fresh ones for the moment, and a new line
 // waits its turn unless it matters (now), so the bubble stays up long enough to read.
 let said=new Set,spoke=0,hush=0;
-function say(kinds,now){if(!now&&Date.now()-spoke<3500)return;
+function say(kinds,now){if(!opts.chat)return;if(!now&&Date.now()-spoke<3500)return;
   const all=kinds.map(k=>CHAT[bot][k]),fresh=now?all:all.filter(l=>!said.has(l));if(!fresh.length){all.forEach(l=>said.delete(l));return}
   const line=fresh[Math.random()*fresh.length|0];said.add(line);spoke=Date.now();$('say').textContent=line;$('say').classList.remove('off');
   clearTimeout(hush);hush=setTimeout(()=>$('say').classList.add('off'),8000)}
@@ -276,7 +297,7 @@ function swell(e){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retur
 function boast(){const m=made[made.length-1];if(m?.on)return banner(m.e===m.t?'Bonk!':m.c?'Splat!':['Whoops!','Wheee!','Slippery!'][made.length%3],'',sq[m.e]);if(m?.up){banner(m.up===10?'Dragon!':'Level up!','',sq[m.e]);swell(sq[m.e]);return}if(mod!=='animal'||m?.x!==2)return;
   banner('Elephant’s reward!','Once, it can move like a bishop, up to 3 squares');
   swell(sq[m.t>m.f?m.t-1:m.t+1])}
-function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
+function play(f,t,p,slide=true){if(!apply(f,t,p))return;mv.push([f,t,p]);if(over)score();prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
   const end=made[made.length-1].e;
   if((slide||end!==t)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const z=sq[end].getBoundingClientRect(),from=(s,turn)=>{const a=sq[s].getBoundingClientRect();return{transform:`translate(${a.x-z.x}px,${a.y-z.y}px) rotate(${turn}deg)`}};
     const path=[...slide?[from(f,0)]:[],...end!==t?[from(t,0)]:[],from(end,end!==t?720:0)];
@@ -324,7 +345,8 @@ function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f
   $('moves').innerHTML=h||'<li style="display:block">Moves appear here</li>';$('moves').scrollTop=1e6;
   $('undo').disabled=!mv.length&&!prev;$('undo').textContent=!mv.length&&prev?'Restore game':'Undo';$('hint').disabled=!human()||busy;
   games[mod+bot]=mv;
-  try{localStorage.setItem('chess-bots',JSON.stringify(state()))}catch{}}
+  if(!mv.length)delete scored[mod+bot];
+  store()}
 
 $('board').addEventListener('pointerdown',e=>{const k=e.target.closest('.sq');if(!k||e.button||!human()||!$('promo').hidden)return;const s=+k.dataset.s;
   if(E.b[s]*E.side<=0){tap(s);return}
@@ -340,11 +362,11 @@ $('board').addEventListener('keydown',e=>{if(e.key==='Escape'){$('promo').hidden
   const d={ArrowUp:16,ArrowDown:-16,ArrowLeft:-1,ArrowRight:1}[e.key],k=e.target.closest('.sq');if(!d||!k)return;e.preventDefault();
   const n=sq[+k.dataset.s+(flip?-d:d)];if(n){k.tabIndex=-1;n.tabIndex=0;n.focus()}});
 $('new').onclick=()=>{const old=mv.length?mv:prev;rebuild([]);prev=old;render();say([0],true);next()};
-$('undo').onclick=()=>{if(!mv.length&&prev){const p=prev;prev=null;rebuild(p)}else{const l=mv.slice(0,-1);if(mode()&&(l.length%2?-1:1)!==mode())l.pop();rebuild(l)}render();next()};
+$('undo').onclick=()=>{if(!mv.length&&prev){const p=prev;prev=null;rebuild(p);if(over)scored[mod+bot]=1}else{const l=mv.slice(0,-1);if(mode()&&(l.length%2?-1:1)!==mode())l.pop();rebuild(l)}render();next()};
 $('hint').onclick=()=>ask({max:30,ms:1800,noise:0,slip:0},m=>{hint=m;sel=-1;render();$('status').textContent=`Try ${sqName(m.f)} to ${sqName(m.t)}`});
 $('flip').onclick=()=>{if($('flag'))return;flip=!flip;layout();render()};
 $('mode').onchange=()=>{job++;furl();busy=false;sel=-1;hint=null;$('promo').hidden=true;if(mode()){flip=mode()<0;layout()}render();next()};
-const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),document.querySelector('main')])e.hidden=e!==id;scrollTo(0,0)};
+const show=id=>{for(const e of[$('lobby'),$('squares'),$('mods'),$('stats'),document.querySelector('main')])e.hidden=e!==id;scrollTo(0,0)};
 // Paint the board and page for theme t; no theme puts the red page back.
 const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onlight','ondark','mark'].forEach((k,i)=>t===undefined?document.body.style.removeProperty('--'+k):document.body.style.setProperty('--'+k,BOARDS[t][i]));if(t!==undefined)$('board').insertAdjacentHTML('afterbegin',boardArt(t,H))};
 // Open a board against bot i, picking up an unfinished game with it.
@@ -357,10 +379,12 @@ const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[m];$('play').classList.toggle('lo
 function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&!m)wake().catch(()=>{});
   dress(Math.min(i/6|0,THEMES.length-1));if(m)set=m==='animal'?9:m==='banana'?-2:set;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');if(m==='dragon'&&!mv.length)banner('Capture to level up!','Pawn, knight, bishop, rook, queen, dragon');next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
-  if(d?.games){games=d.games;$('mode').value=d.mode}
+  if(d?.games){games=d.games;$('mode').value=d.mode;tally={...tally,...d.tally};scored=d.scored||{};Object.assign(opts,d.opts)}
+  fit();
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot,d.mod)}
+const fit=()=>{document.body.classList.toggle('nodots',!opts.dots);document.body.classList.toggle('nocoords',!opts.coords)};
 const hot=window.claude?.hot;hot?.snapshot?.(state);
-// Start screen: #start1 opens the page of bots, #start2 opens the mods, #start3 does nothing yet.
+// Start screen: #start1 opens the page of bots, #start2 opens the mods, #start3 opens stats and settings.
 const tiles=BOTS.map((b,i)=>`${i%6||i>53?'':`<h2>${THEMES[i/6][0]}</h2>`}<button data-i="${i}" aria-label="${b[0]}, ${b[1]}, bot ${i+1} of ${BOTS.length}" title="${b[0]}, ${b[1]}">${face(i)}<span>${b[0]}</span></button>`).join('');
 $('grid').innerHTML=tiles;
 $('grid').onclick=e=>{const k=e.target.closest('button');if(k)enter(+k.dataset.i)};
@@ -373,6 +397,19 @@ const choose=()=>{for(const k of $('tiles').querySelectorAll('[data-i],[data-m]'
 $('tiles').onclick=e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.i)rival=+k.dataset.i;else if(k.dataset.m)want=want===k.dataset.m?'':k.dataset.m;choose()};
 $('go').onclick=()=>enter(rival,want);choose();
 $('start2').onclick=()=>show($('mods'));$('home').onclick=()=>show($('lobby'));
+// Stats and settings, drawn afresh each time it opens.
+function sheet(){const sum=f=>Object.entries(tally.by).filter(([k])=>f(k)).reduce((a,[,v])=>a.map((x,i)=>x+v[i]),[0,0,0]),kindOf=k=>k.replace(/\d+$/,''),botOf=k=>+k.match(/\d+$/)[0];
+  const [w,l,d]=sum(()=>true),n=w+l+d,wins=BOTS.map((_,i)=>sum(k=>botOf(k)===i)),beat=wins.filter(v=>v[0]).length,top=wins.findLastIndex(v=>v[0]),row=(a,b)=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`;
+  $('sheet').innerHTML=`<div class="wide"><h2>Your record</h2><div class="totals">${[[n,'Played'],[w,'Won'],[l,'Lost'],[d,'Drawn']].map(([x,t])=>`<div><b>${x}</b>${t}</div>`).join('')}</div>
+    ${n?`<div class="split" aria-hidden="true">${[[w,'var(--gold)'],[d,'var(--light)'],[l,'var(--dark)']].map(([x,c])=>x?`<i style="flex:${x};background:${c}"></i>`:'').join('')}</div><p>You win ${Math.round(100*w/n)}% of your games.</p>`:'<p style="margin-top:14px">Finish a game against a bot and it shows up here.</p>'}</div>
+  <div><h2>Best moments</h2><table class="facts"><tbody>${row('Toughest bot beaten',top<0?'None yet':BOTS[top][0])+row('Fastest win',tally.fast?`${tally.fast.n} moves, against ${BOTS[botOf(tally.fast.k)][0]}`:'None yet')+row('Wins in a row now',tally.streak)+row('Most wins in a row',tally.best)}</tbody></table></div>
+  <div><h2>By game</h2><table><thead><tr><th></th><th scope="col">Won</th><th scope="col">Lost</th><th scope="col">Drawn</th></tr></thead><tbody>${[['','Normal chess'],...Object.entries(MODS)].map(([m,t])=>`<tr><th scope="row">${t}</th>${sum(k=>kindOf(k)===m).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="wide"><h2>Bots beaten: ${beat} of ${BOTS.length}</h2><div class="beaten">${BOTS.map((b,i)=>`<span role="img" class="${wins[i][0]?'':'not'}" title="${b[0]}" aria-label="${b[0]}: ${wins[i][0]} won, ${wins[i][1]} lost, ${wins[i][2]} drawn">${face(i)}${wins[i][0]?`<b>${wins[i][0]}</b>`:''}</span>`).join('')}</div></div>
+  <div class="wide"><h2>Settings</h2>${[['chat','Bots talk during the game'],['dots','Show where a piece can move'],['coords','Show letters and numbers on the board']].map(([k,t])=>`<label>${t}<input type="checkbox" data-o="${k}" ${opts[k]?'checked':''}></label>`).join('')}<button id="wipe">Erase my stats</button></div>`}
+$('start3').onclick=()=>{sheet();show($('stats'))};$('shut').onclick=()=>show($('lobby'));
+$('sheet').onchange=e=>{opts[e.target.dataset.o]=e.target.checked;fit();store()};
+$('sheet').onclick=e=>{const k=e.target;if(k.id!=='wipe')return;if(k.dataset.sure){tally=blank();store();sheet();$('wipe').textContent='Stats erased';return}
+  k.dataset.sure=1;k.textContent='Press again to erase for good';setTimeout(()=>{delete k.dataset.sure;k.textContent='Erase my stats'},4000)};
 const exit=to=>{furl();quiet();dress();open=false;job++;busy=false;show(to)};
 $('leave').onclick=()=>{if(mod){exit($('mods'));$('go').focus();return}exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
 $('rank').innerHTML=[4,2,3,5,6,3,2,4].map(p=>`<span>${piece(p)}</span>`).join('');
