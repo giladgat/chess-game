@@ -112,7 +112,11 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 #boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:960px;margin:20px auto 40px}#boards button{padding:0 0 8px;overflow:hidden;background:var(--deep);font-size:17px}#boards svg{display:block;width:100%;margin-bottom:8px}#boards [aria-pressed=true],#faces [aria-pressed=true]{outline:4px solid var(--gold)}
 #call{width:100%;min-height:48px;padding:0 14px;border:0;border-radius:6px;background:var(--light);color:#2a0a0e;font:600 18px Figtree,sans-serif}#call:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.col label{font-size:18px;gap:8px;margin-bottom:28px}
 #faces{display:grid!important;grid-template-columns:repeat(4,1fr);gap:12px;border:0!important}#faces button{width:auto;padding:6px;background:var(--light)}#faces svg{display:block;width:100%}
-#me{display:flex;align-items:center;gap:12px}#me svg{width:52px;height:52px;padding:4px;border-radius:6px;background:var(--light)}.side b svg{width:34px;height:34px;margin:0 6px 0 0;vertical-align:middle}
+#me{display:flex;align-items:center;gap:12px}#me svg{width:52px;height:52px;padding:4px;border-radius:6px;background:var(--light)}.packs button{display:grid;grid-template-columns:repeat(6,1fr);padding:0 0 10px;overflow:hidden;background:var(--deep);font-size:18px}.packs svg{display:block;width:100%;padding:4px 2px;background:#8f5d3d}.packs svg:nth-of-type(n+7){background:#ecd3a8}.packs span{grid-column:1/-1;padding-top:10px}
+.packs,#views{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px;max-width:960px;margin:20px auto 40px}.packs [aria-pressed=true],#views [aria-pressed=true]{outline:4px solid var(--gold)}
+#views{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#views button{padding:0 0 8px;overflow:hidden;background:var(--deep);font-size:17px}#views svg,#views i{display:block;width:100%;aspect-ratio:4/3;margin-bottom:8px;background:#7d1a22}
+#scene{position:fixed;inset:0;z-index:-1}#scene svg{display:block;width:100%;height:100%}#scene::after{content:"";position:absolute;inset:0;background:#0a0612;opacity:.42}#scene:empty{display:none}
+.side b svg{width:34px;height:34px;margin:0 6px 0 0;vertical-align:middle}
 #wipe{margin-top:18px}
 @media(max-width:700px){#sheet{grid-template-columns:minmax(0,1fr)}}
 .nodots .sq.to::after{display:none}.nodots .sq.land{box-shadow:none}.nocoords .sq span{display:none}
@@ -120,9 +124,12 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 <section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><div id="rank" style="padding:0"></div></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid" class="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1><p id="pick" role="status"></p><button id="go">Play</button></header><div id="tiles"></div></section>
+<div id="scene"></div>
 <section id="stats" class="page" aria-label="Stats" hidden><header><button id="shut">Back</button><h1>Stats</h1><button id="gear">Settings</button></header><div id="sheet"></div></section>
 <section id="settings" class="page" aria-label="Settings" hidden><header><button data-to="stats">Back</button><h1>Settings</h1></header><div id="rows" class="col"></div></section>
 <section id="themes" class="page" aria-label="Theme" hidden><header><button data-to="settings">Back</button><h1>Theme</h1></header><div id="boards"></div></section>
+<section id="sets" class="page" aria-label="Special pieces" hidden><header><button data-to="settings">Back</button><h1>Special pieces</h1></header><div id="packs" class="packs"></div></section>
+<section id="scenes" class="page" aria-label="Special backgrounds" hidden><header><button data-to="settings">Back</button><h1>Special backgrounds</h1></header><div id="views"></div></section>
 <section id="profile" class="page" aria-label="Profile" hidden><header><button data-to="settings">Back</button><h1>Profile</h1></header><div class="col"><label>Your name<input id="call" maxlength="14" autocomplete="off" placeholder="Type your name"></label><h2>Your picture</h2><div id="faces"></div></div></section>
 <main hidden>
 <div id="foe"><button id="leave">All bots</button><span id="pic"></span><div><h1 id="name"></h1><p id="rung"></p></div><div id="say" class="off" aria-live="polite"></div></div>
@@ -230,7 +237,8 @@ function engine(H=8,animal=false,banana=false,dragon=false){
 </script>
 <script src="bots.js?v=5"></script>
 <script src="boards.js?v=8"></script>
-<script src="pieces.js?v=10"></script>
+<script src="pieces.js?v=14"></script>
+<script src="scenes.js?v=2"></script>
 <script src="chat.js?v=5"></script>
 <script>
 {
@@ -256,7 +264,7 @@ const mode=()=>+$('mode').value,human=()=>!over&&(!mode()||E.side===mode());
 // tally: wins, losses and draws per game key (mod + bot), and streaks. scored marks games already counted, so undoing the last
 // move and winning again doesn't count twice.
 const blank=()=>({by:{},streak:0,best:0,fast:null});
-let tally=blank(),scored={},opts={chat:true,slips:true,custom:true,dots:true,coords:true,theme:-1,name:'',pic:-1}; // theme -1 is each bot's own board
+let tally=blank(),scored={},opts={chat:true,slips:true,custom:true,dots:true,coords:true,theme:-1,pack:-1,view:-1,name:'',pic:-1}; // theme and pack -1 are each bot's own board and pieces; view -1 is no picture
 const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1,tally,scored,opts});
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // Profile pictures: [piece, chess set].
@@ -390,12 +398,12 @@ const dress=t=>{set=t??-1;$('art')?.remove();['bg','deep','light','dark','onligh
 const MODS={animal:'Animal Chess',long:'Long Chess',banana:'Banana Chess',dragon:'Dragon Chess'};
 const size=m=>{mod=m;H=m==='long'?16:8;E=BOARD[m];$('play').classList.toggle('long',H>8);$('leave').textContent=m?'Mods':'All bots'};
 function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&!m)wake().catch(()=>{});
-  const own=Math.min(i/6|0,THEMES.length-1);dress(!opts.custom?20:EXTRA[opts.theme-9]?opts.theme:own);set=m==='animal'?9:m==='banana'?-2:opts.custom?own:-1;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');if(m==='dragon'&&!mv.length)banner('Capture to level up!','Pawn, knight, bishop, rook, queen, dragon');next()}
+  const own=Math.min(i/6|0,THEMES.length-1);dress(!opts.custom?20:EXTRA[opts.theme-9]?opts.theme:own);set=m==='animal'?9:opts.custom&&PACKS[opts.pack-10]?opts.pack:m==='banana'?-2:opts.custom?own:-1;show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');if(m==='dragon'&&!mv.length)banner('Capture to level up!','Pawn, knight, bishop, rook, queen, dragon');next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
   if(d?.games){games=d.games;$('mode').value=d.mode;tally={...tally,...d.tally};scored=d.scored||{};Object.assign(opts,d.opts)}
   fit();
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot,d.mod)}
-const fit=()=>{document.body.classList.toggle('nodots',!opts.dots);document.body.classList.toggle('nocoords',!opts.coords)};
+const fit=()=>{document.body.classList.toggle('nodots',!opts.dots);document.body.classList.toggle('nocoords',!opts.coords);$('scene').innerHTML=SCENES[opts.view]?scene(opts.view):''};
 const hot=window.claude?.hot;hot?.snapshot?.(state);
 // Start screen: #start1 opens the page of bots, #start2 opens the mods, #start3 opens stats and settings.
 const tiles=BOTS.map((b,i)=>`${i%6||i>53?'':`<h2>${THEMES[i/6][0]}</h2>`}<button data-i="${i}" aria-label="${b[0]}, ${b[1]}, bot ${i+1} of ${BOTS.length}" title="${b[0]}, ${b[1]}">${face(i)}<span>${b[0]}</span></button>`).join('');
@@ -423,16 +431,19 @@ $('start3').onclick=()=>{sheet();show($('stats'))};$('shut').onclick=()=>show($(
 $('sheet').onclick=e=>{const k=e.target;if(k.id!=='wipe')return;if(k.dataset.sure){tally=blank();store();sheet();$('wipe').textContent='Stats erased';return}
   k.dataset.sure=1;k.textContent='Press again to erase for good';setTimeout(()=>{delete k.dataset.sure;k.textContent='Erase my stats'},4000)};
 // Settings: a row is a sentence with an Off/On button, or a button to a page of its own.
-function rows(){$('rows').innerHTML=[['themes','Theme',EXTRA[opts.theme-9]||'Each bot’s own board'],['profile','Profile',opts.name?esc(opts.name):'Your name and picture'],['chat','Bots talking'],['slips','Show banana squares','Where you’ll end up if you step on a banana'],['custom','Custom chessboard','Off is a plain black and white board'],['dots','Show where a piece can move'],['coords','Letters and numbers on the board']]
+function rows(){$('rows').innerHTML=[['themes','Theme',EXTRA[opts.theme-9]||'Each bot’s own board'],['sets','Special pieces',PACKS[opts.pack-10]||'Each bot’s own pieces'],['scenes','Special backgrounds',SCENES[opts.view]||'Plain'],['profile','Profile',opts.name?esc(opts.name):'Your name and picture'],['chat','Bots talking'],['slips','Show banana squares','Where you’ll end up if you step on a banana'],['custom','Custom chessboard','Off is a plain black and white board with normal pieces'],['dots','Show where a piece can move'],['coords','Letters and numbers on the board']]
   .map(([k,t,x])=>`<div><p>${t}${x?`<small>${x}</small>`:''}</p>${k in opts?`<button data-o="${k}" class="${opts[k]?'on':''}" aria-pressed="${opts[k]}" aria-label="${t}">${opts[k]?'On':'Off'}</button>`:`<button data-to="${k}" aria-label="${t}">Open</button>`}</div>`).join('')}
 function boards(){$('boards').innerHTML=[-1,...EXTRA.keys()].map(i=>{const t=i<0?-1:i+9;return`<button data-t="${t}" aria-pressed="${opts.theme===t}">${boardThumb(i<0?0:t)}${EXTRA[i]||'Each bot’s own'}</button>`}).join('')}
 function faces(){$('call').value=opts.name;$('faces').innerHTML=PICS.map((p,i)=>`<button data-p="${i}" aria-label="Picture ${i+1}" aria-pressed="${opts.pic===i}">${themedPiece(...p)}</button>`).join('')}
-const PAGE={stats:sheet,settings:rows,themes:boards,profile:faces},visit=id=>{PAGE[id]();show($(id))};
+const ALL=[6,5,4,3,2,1];
+function packs(){$('packs').innerHTML=[-1,...PACKS.keys()].map(i=>{const t=i<0?-1:i+10;return`<button data-t="${t}" aria-pressed="${opts.pack===t}">${[...ALL,...ALL.map(p=>-p)].map((p,j)=>themedPiece(p,i<0?j%6:t)).join('')}<span>${PACKS[i]||'Each bot’s own'}</span></button>`}).join('')}
+function views(){$('views').innerHTML=[-1,...SCENES.keys()].map(i=>`<button data-t="${i}" aria-pressed="${opts.view===i}">${i<0?'<i></i>':scene(i,'mini')}${SCENES[i]||'Plain'}</button>`).join('')}
+const PAGE={stats:sheet,settings:rows,themes:boards,sets:packs,scenes:views,profile:faces},visit=id=>{PAGE[id]();show($(id))};
 $('gear').onclick=()=>visit('settings');
 for(const p of document.querySelectorAll('.page'))p.addEventListener('click',e=>{const k=e.target.closest('[data-to]');if(k)visit(k.dataset.to)});
 $('rows').onclick=e=>{const k=e.target.closest('[data-o]')?.dataset.o;if(!k)return;opts[k]=!opts[k];fit();store();rows();$('rows').querySelector(`[data-o="${k}"]`).focus()};
-// Choosing a theme also turns custom boards back on, or it would not show.
-$('boards').onclick=e=>{const k=e.target.closest('button');if(!k)return;opts.theme=+k.dataset.t;opts.custom=true;store();for(const b of $('boards').children)b.setAttribute('aria-pressed',b===k)};
+// Choosing a theme or pieces also turns custom boards back on, or it would not show.
+for(const[id,key]of[['boards','theme'],['packs','pack'],['views','view']])$(id).onclick=e=>{const k=e.target.closest('button');if(!k)return;opts[key]=+k.dataset.t;if(key!=='view')opts.custom=true;fit();store();for(const b of $(id).children)b.setAttribute('aria-pressed',b===k)};
 $('call').oninput=()=>{opts.name=$('call').value.trim();store()};
 $('faces').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=+k.dataset.p;opts.pic=opts.pic===i?-1:i;store();faces();$('faces').children[i].focus()};
 const exit=to=>{furl();quiet();dress();open=false;job++;busy=false;show(to)};
