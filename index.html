@@ -12,8 +12,8 @@ main{display:grid;gap:20px 40px;max-width:1080px;margin:auto;padding:20px 16px 3
 h1,#status{font-family:"Abril Fatface",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
 h1{font-size:40px}#status{font-size:28px;min-height:1.1em}
 #play{width:100%;max-width:min(680px,max(340px,calc(100dvh - 220px)));margin:auto}
-.side{display:flex;align-items:center;gap:8px;height:40px}.side b{font-weight:600;margin-right:6px}
-.side svg{width:22px;height:22px;margin-right:-10px}.side i{font-style:normal;margin-left:14px}
+.side{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;min-height:40px}.side b{max-width:100%;font-weight:600;font-size:22px;line-height:40px;margin-right:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side svg{flex:none;width:22px;height:22px;margin-right:-10px}.side i{font-style:normal;margin-left:14px}
 #board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:4%;background:var(--deep);border-radius:6px;box-shadow:0 14px 26px #0007;user-select:none;-webkit-user-select:none}
 .rim *{stroke:#140a10!important;stroke-width:3.3px!important}
 #art{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;pointer-events:none}
@@ -112,7 +112,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 #boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;max-width:960px;margin:20px auto 40px}#boards button{padding:0 0 8px;overflow:hidden;background:var(--deep);font-size:17px}#boards svg{display:block;width:100%;margin-bottom:8px}#boards [aria-pressed=true],#faces [aria-pressed=true]{outline:4px solid var(--gold)}
 #call{width:100%;min-height:48px;padding:0 14px;border:0;border-radius:6px;background:var(--light);color:#2a0a0e;font:600 18px Figtree,sans-serif}#call:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.col label{font-size:18px;gap:8px;margin-bottom:28px}
 #faces{display:grid!important;grid-template-columns:repeat(4,1fr);gap:12px;border:0!important}#faces button{width:auto;padding:6px;background:var(--light)}#faces svg{display:block;width:100%}
-#me{display:flex;align-items:center;gap:12px}#me svg{width:52px;height:52px;padding:4px;border-radius:6px;background:var(--light)}.side b svg{width:30px;height:30px;margin:0 6px 0 0;vertical-align:middle}
+#me{display:flex;align-items:center;gap:12px}#me svg{width:52px;height:52px;padding:4px;border-radius:6px;background:var(--light)}.side b svg{width:34px;height:34px;margin:0 6px 0 0;vertical-align:middle}
 #wipe{margin-top:18px}
 @media(max-width:700px){#sheet{grid-template-columns:minmax(0,1fr)}}
 .nodots .sq.to::after{display:none}.nodots .sq.land{box-shadow:none}.nocoords .sq span{display:none}
