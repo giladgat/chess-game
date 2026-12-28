@@ -129,7 +129,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 @media(max-width:700px){#sheet{grid-template-columns:minmax(0,1fr)}}
 .nodots .sq.to::after{display:none}.nodots .sq.land{box-shadow:none}.nocoords .sq span{display:none}
 .lab #foe #say{min-height:88px;display:flex;align-items:center;max-width:560px}@media(max-width:700px){.lab #foe svg{width:64px;height:64px}.lab #foe{gap:10px 14px}.lab #foe #say{transform-origin:115px top}.lab #say::before{left:115px}}.lab aside label,.lab .row:not(#tools),main:not(.lab) #tools,#look[hidden]{display:none}#look{grid-column:1/-1;background:var(--gold);color:#2a0a0e}
-#tools button:last-child:nth-child(odd){grid-column:1/-1}#tools .go{background:var(--gold);color:#2a0a0e}.lab #moves [data-j]{cursor:pointer}#moves .bad{color:#ff9d8a}#moves .now{color:var(--gold)}
+#tools button:last-child:nth-child(odd){grid-column:1/-1}#tools .wide{grid-column:1/-1}#tools .go{background:var(--gold);color:#2a0a0e}.lab #moves [data-j]{cursor:pointer}#moves .bad{color:#ff9d8a}#moves .now{color:var(--gold)}
 #onward{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:8;width:auto;min-height:0;padding:.1em .6em .2em;border-radius:12px;background:var(--gold);color:#2a0a0e;font:400 clamp(44px,12vw,64px)/1.2 "Abril Fatface",Georgia,serif;box-shadow:0 0 0 4px #2a0a0e,0 10px 24px #000a;animation:onward .35s .45s cubic-bezier(.3,1.4,.6,1) backwards}@keyframes onward{from{opacity:0;pointer-events:none;transform:scale(.4)}}
 .wrong{animation:wrong .35s}@keyframes wrong{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 /* Puzzles and Review pages. */
@@ -254,7 +254,7 @@ function engine(H=8,animal=false,banana=false,dragon=false){
       for(const m of root){make(m);const s=(seen[key()]?0:-search(d-1,-1e6,noise?1e6:-al,1))+(Math.random()-.5)*2*noise;undo();if(s>al){al=s;top=m}}
       best=top;val=al;root=[top,...root.filter(m=>m!==top)];if(Math.abs(al)>9e4)break}}catch(e){if(e!=='time')throw e;while(log.length>from)undo()}
     return{f:best.f,t:best.t,p:best.p,s:val}}
-  return{b,peel,load,gen,make,undo,ok,legal,key,inCheck,think,strength,get side(){return side},get half(){return half},king:()=>ks[side>0?0:1]}}
+  return{b,peel,load,gen,make,undo,ok,legal,key,inCheck,attacked,think,strength,get side(){return side},get half(){return half},king:()=>ks[side>0?0:1]}}
 </script>
 <script src="bots.js?v=5"></script>
 <script src="boards.js?v=8"></script>
@@ -501,7 +501,7 @@ $('leave').onclick=()=>{if(lab){const p=lab.line?'puzzles':'review';exit($(p));v
 const MARK=['','','?!','?','??'],done=()=>PUZZLES.filter(p=>solved[p.id]).length;
 const coaches=()=>`<div class="coaches">${Object.keys(COACH).map(i=>`<button data-c="${i}" aria-pressed="${opts.coach==i}">${face(+i)}${BOTS[i][0]}</button>`).join('')}</div>`;
 const tell=(n,more='')=>{clearTimeout(hush);$('say').textContent=(n<0?'':COACH[opts.coach][n]+' ')+more;$('say').classList.remove('off')};
-const tools=list=>{$('tools').innerHTML=list.map(([t,,off,go],i)=>`<button data-i="${i}" ${off?'disabled':''} class="${go?'go':''}">${t}</button>`).join('');$('tools').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=k.dataset.i;list[i][1]();$('tools').querySelector(`[data-i="${i}"]:enabled`)?.focus({preventScroll:true})}};
+const tools=list=>{$('tools').innerHTML=list.map(([t,,off,go],i)=>`<button data-i="${i}" ${off?'disabled':''} class="${go===1?'go':go||''}">${t}</button>`).join('');$('tools').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=k.dataset.i;list[i][1]();$('tools').querySelector(`[data-i="${i}"]:enabled`)?.focus({preventScroll:true})}};
 function bench(l,m=''){size(m);open=false;prev=null;lab=l;flip=l.me<0;document.querySelector('main').classList.add('lab');$('leave').textContent=l.line?'Puzzles':'Review';$('pic').innerHTML=face(opts.coach);$('name').textContent=BOTS[opts.coach][0];look(8,m);show(document.querySelector('main'));layout()}
 function quiz(){const n=done();$('quiz').innerHTML=`<div class="totals" style="grid-template-columns:1fr 1fr"><div><b>${n}</b>Solved</div><div><b>${PUZZLES.length-n}</b>To go</div></div><button class="go" data-next>${n&&n<PUZZLES.length?'Next puzzle':'Start'}</button>
   ${[...new Set(PUZZLES.map(p=>p.group))].map(g=>`<h2>${g}</h2><div class="nums">${PUZZLES.map((p,i)=>p.group!==g?'':`<button data-p="${i}" class="${solved[p.id]?'on':''}" aria-label="${g}, puzzle ${p.no}${solved[p.id]?', solved':''}">${p.no}</button>`).join('')}</div>`).join('')}<h2>Your coach</h2>${coaches()}`}
@@ -520,6 +520,11 @@ function answer(f,t,p,slide){const at=lab,m=legal.find(o=>o.f===f&&o.t===t&&o.p=
   go(m,slide);if(at.done){tell(8,at.helped?'You saw the answer, so this one is not counted yet. Try it again later.':`You have solved ${done()} of ${PUZZLES.length}.`);$('rung').textContent=$('rung').textContent.replace(/\d+$/,done());at.tools();
     $('board').insertAdjacentHTML('beforeend','<button id="onward" aria-label="Next puzzle">Next</button>');$('onward').onclick=()=>puzzle(after(at.i));$('onward').focus({preventScroll:true});return}
   tell(1,'Keep going.');setTimeout(()=>{if(lab===at)go(legal.find(m=>uci(m)===at.line[at.n]),true)},650)}
+// One true thing the move m, written n, does for its side, or nothing.
+const idea=(m,n)=>{const k=kind(E.b[m.f]),own=NAMES[k],me=E.side,safe=!E.attacked(m.t,-me),
+  hits=(k===1?[15*me,17*me]:k===2?[14,18,31,33,-14,-18,-31,-33]:[]).map(d=>m.t+d).filter(t=>sq[t]&&E.b[t]*me<0).map(t=>kind(E.b[t])).filter(x=>x>(k===1?1:3)&&x<6).sort((a,b)=>b-a)[0];
+  return n.endsWith('#')?'It is checkmate.':m.c?`It takes a ${Math.abs(m.c)===10?'dragon':NAMES[kind(m.c)]}${n.endsWith('+')?' with check':''}.`:m.p?'It turns your pawn into a stronger piece.':m.x===2?'It moves your king away from the center, where it is safer.':
+    k>1&&k<6&&safe&&!n.endsWith('+')&&E.attacked(m.f,-me)?`It moves your ${own} off a square they attack.`:n.endsWith('+')?'It gives check.':hits&&m.e===m.t&&(safe||k===1)?`It attacks their ${NAMES[hits]}.`:(k===2||k===3)&&m.f>>4===(me>0?0:H-1)?`It brings your ${own} into the game.`:k===1&&H===8&&[51,52,67,68].includes(m.t)?'It takes space in the center.':''};
 // Review page: a coach and the last ten finished games.
 function shelf(){$('past').innerHTML=`<h2 style="margin-top:0">Choose your trainer</h2>${coaches()}<h2>Choose a game</h2>${past.length?`<div class="past">${past.map((g,i)=>`<button data-g="${i}">${face(g.bot)}<span>${['Won against','Lost to','Drew with'][g.how]} ${BOTS[g.bot][0]}<small>${MODS[g.mod]||'Normal chess'}, ${Math.ceil(g.mv.length/2)} moves</small></span></button>`).join('')}</div>`:'<p>Finish a game against a bot and it shows up here. Your last ten games are kept.</p>'}<p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
 // What the best move is after each move of a game, and its score for the side to move: Stockfish for normal chess if it loads, or the built-in search.
@@ -533,23 +538,33 @@ async function study(g){const at={me:g.me,foe:BOTS[g.bot][0],all:[],grade:[],at:
       r.push(x||await search(list,g.mod))}
     if(lab!==at)return;g.r=r;store()}
   // Walk the game once for the names of the moves, then grade the player's moves by how much of the chance to win each one cost.
-  const better=[],takes=[],win=s=>100/(1+Math.exp(-.00368208*s)),mine=i=>(i%2?-1:1)===g.me;
-  for(let i=0;i<n;i++){const[f,t,p]=g.r[i],m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);better.push(m?san(m):'');takes.push(m?.c?Math.abs(m.c)===10?'dragon':NAMES[kind(m.c)]:'');if(!apply(...g.mv[i]))break}
+  const better=[],why=[],takes=[],win=s=>100/(1+Math.exp(-.00368208*s)),mine=i=>(i%2?-1:1)===g.me;
+  for(let i=0;i<n;i++){const[f,t,p]=g.r[i],m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);better.push(m?san(m):'');why.push(m?idea(m,better[i]):'');takes.push(m?.c?Math.abs(m.c)===10?'dragon':NAMES[kind(m.c)]:'');if(!apply(...g.mv[i]))break}
   const all=sans.slice(),end=over,loss=[],value=i=>i<n?g.r[i][3]:end.startsWith('Checkmate')?-1e5:0;
   for(let i=0;i<n;i++){const same=g.r[i].slice(0,3).join()===g.mv[i].join();loss[i]=same?0:Math.max(0,win(value(i))-win(-value(i+1)));at.grade[i]=!mine(i)?-1:same||i===n-1&&end.startsWith('Checkmate')?0:loss[i]<10?1:loss[i]<20?2:loss[i]<30?3:4}
   at.all=all;const own=loss.filter((_,i)=>mine(i)),acc=Math.round(own.reduce((a,x)=>a+Math.min(100,Math.max(0,103.1668*Math.exp(-.04354*x)-3.1669)),0)/own.length),count=[4,3,2].map(k=>at.grade.filter(x=>x===k).length);
   const about=i=>{const k=at.grade[i],b=better[i],reply=better[i+1];
     if(k<0)return tell(-1,`${at.foe} played ${all[i]}.${i===n-1?' '+end+'.':loss[i]>=20&&reply?` That was a slip. ${reply} is your chance.`:''}`);
-    if(k<2){const dull=k&&i%4>1;return tell(dull?-1:k+1,(dull?`${all[i]} is fine. `:'')+(i===n-1?end+'.':k&&b?`${b} was my choice.`:''))}
+    if(k<2){const dull=k&&i%4>1;return tell(dull?-1:k+1,(dull?`${all[i]} is fine. `:'')+(i===n-1?end+'.':k&&b?loss[i]<3?'Nothing to fix here.':`${b} was a little better. ${why[i]}`:''))}
     const v=-value(i+1);tell(k+1,value(i)>9e4?`You had a forced checkmate, starting with ${b}.`:`${v<-9e4&&reply?`Now they can force checkmate, starting with ${reply}. `:takes[i+1]?`Now they can play ${reply} and take your ${takes[i+1]}. `:''}${b} was better.`)};
-  // Show the game after k moves; with peek, the best move instead of move k.
-  const go=(k,peek)=>{at.at=k;rebuild(g.mv.slice(0,k));const i=k-1,bad=at.grade.findIndex((x,j)=>x>1&&j>=k);
-    if(peek){const[f,t]=g.r[k];hint={f,t}}
+  // What to practise, from the kind of mistake made most often.
+  const slips=at.grade.flatMap((x,i)=>x>1?[i]:[]),kinds=[[slips.filter(i=>takes[i+1]).length,'Before you let go of a piece, look at what they can take next. You left them something'],[slips.filter(i=>takes[i]).length,'Look for pieces you can take before you move. You missed that'],
+    [slips.filter(i=>value(i)>9e4||-value(i+1)<-9e4).length,'Look at every check, yours and theirs. That mattered']].sort((a,b)=>b[0]-a[0]),
+    lesson=!slips.length?'You played well! For next time: keep checking what they can take before every move.':`For next time: ${kinds[0][0]?`${kinds[0][1]} ${kinds[0][0]===1?'once':kinds[0][0]+' times'}.`:'Slow down and compare two good moves before you pick one.'}`;
+  // Show the game after k moves; with peek, the better move instead of move k.
+  const go=(k,peek)=>{const next=k===at.at+1||k===at.at+2&&at.peek;at.at=k;at.peek=!!peek;rebuild(g.mv.slice(0,k));const i=k-1,bad=at.grade.findIndex((x,j)=>x>1&&j>=k);
+    if(peek){const[f,t,p]=g.r[k];apply(f,t,p);hint={f,t}}
     at.text=peek?`Better: ${better[k]}`:k?`${i%2?'Black':'White'}, move ${(i>>1)+1}${['','',': inaccuracy',': mistake',': blunder'][at.grade[i]]||''}`:`Accuracy: ${acc}%`;render();
-    if(peek)tell(-1,`Instead of ${all[k]}, play ${better[k]}. It is marked in blue.`);else if(k)about(i);else tell(0,!count.some(Boolean)?'No big mistakes in this game!':`You made ${count.map((c,j)=>`${c} ${['blunder','mistake','inaccurac'][j]}${j<2?c===1?'':'s':c===1?'y':'ies'}`).join(', ').replace(/, ([^,]*)$/,' and $1')}.`);
-    tools([['Previous',()=>go(k-1),!k],['Next',()=>go(k+1),k>=n,1],['Next mistake',()=>go(bad+1),bad<0],['Show better move',()=>go(k-1,true),!!peek||!(at.grade[i]>0)||!better[i]]])};
-  at.go=go;go(0)}
-$('moves').addEventListener('click',e=>{const j=e.target.closest('[data-j]')?.dataset.j;if(j&&lab?.go&&lab.all[j])lab.go(+j+1)});
+    const m=made[made.length-1];if(m&&(peek||next))glide(m.f,m.t,true);
+    if(peek)tell(-1,`Instead of ${all[k]}, play ${better[k]}. ${why[k]||'It leaves you in a stronger position.'}`);else if(k)about(i);else tell(0,!count.some(Boolean)?'No big mistakes in this game!':`You made ${count.map((c,j)=>`${c} ${['blunder','mistake','inaccurac'][j]}${j<2?c===1?'':'s':c===1?'y':'ies'}`).join(', ').replace(/, ([^,]*)$/,' and $1')}.`);
+    clearTimeout(at.timer);if(at.auto)at.timer=setTimeout(step,k&&!peek&&!mine(i)&&loss[i]<20?1300:1600+45*$('say').textContent.length);
+    const by=(f,...x)=>(at.auto=false,f(...x));
+    tools([[at.auto?'Pause':k>=n&&!peek?'Replay again':'Play',()=>{at.auto=!at.auto;if(!at.auto)go(at.at,at.peek);else if(k>=n&&!peek)go(0);else step()},0,'go wide'],['Previous',()=>by(go,peek?k:k-1),!k],['Next',()=>at.auto?step():go(k+1),k>=n],['Next mistake',()=>by(go,bad+1),bad<0],['Show better move',()=>by(go,k-1,true),!!peek||!(at.grade[i]>0)||!better[i]]])};
+  // The replay's next step: after a slip the better move is played out, then the game goes on from the move really made.
+  const step=()=>{if(lab!==at||!at.auto)return;const k=at.at;if(!at.peek&&at.grade[k-1]>1&&better[k-1])return go(k-1,true);const to=k+(at.peek?2:1);
+    if(to<=n)return go(to);at.auto=false;go(n);at.text='What to work on';$('status').textContent=at.text;tell(-1,lesson)};
+  at.jump=k=>{at.auto=false;go(k)};at.auto=true;go(0)}
+$('moves').addEventListener('click',e=>{const j=e.target.closest('[data-j]')?.dataset.j;if(j&&lab?.jump&&lab.all[j])lab.jump(+j+1)});
 $('look').onclick=()=>{const g=past.find(g=>g.mod===mod&&g.bot===bot);if(g){furl();quiet();study(g)}};
 $('start4').onclick=()=>visit('puzzles');$('start5').onclick=()=>visit('review');
 for(const id of['quiz','past'])$(id).onclick=e=>{const k=e.target.closest('button');if(!k)return;const d=k.dataset;
