@@ -130,6 +130,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 .nodots .sq.to::after{display:none}.nodots .sq.land{box-shadow:none}.nocoords .sq span{display:none}
 .lab #foe #say{min-height:88px;display:flex;align-items:center;max-width:560px}@media(max-width:700px){.lab #foe svg{width:64px;height:64px}.lab #foe{gap:10px 14px}.lab #foe #say{transform-origin:115px top}.lab #say::before{left:115px}}.lab aside label,.lab .row:not(#tools),main:not(.lab) #tools,#look[hidden]{display:none}#look{grid-column:1/-1;background:var(--gold);color:#2a0a0e}
 #tools button:last-child:nth-child(odd){grid-column:1/-1}#tools .go{background:var(--gold);color:#2a0a0e}.lab #moves [data-j]{cursor:pointer}#moves .bad{color:#ff9d8a}#moves .now{color:var(--gold)}
+#onward{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:8;width:auto;min-height:0;padding:.1em .6em .2em;border-radius:12px;background:var(--gold);color:#2a0a0e;font:400 clamp(44px,12vw,64px)/1.2 "Abril Fatface",Georgia,serif;box-shadow:0 0 0 4px #2a0a0e,0 10px 24px #000a;animation:onward .35s .45s cubic-bezier(.3,1.4,.6,1) backwards}@keyframes onward{from{opacity:0;pointer-events:none;transform:scale(.4)}}
 .wrong{animation:wrong .35s}@keyframes wrong{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 /* Puzzles and Review pages. */
 .train{max-width:760px;margin:20px auto 40px}.train h2{margin:26px 0 10px;font:400 24px/1.1 "Abril Fatface",Georgia,serif}.train p{margin:0}
@@ -313,7 +314,7 @@ function apply(f,t,p){const m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);if(!m)ret
   over=!legal.length?(E.inCheck()?`Checkmate. ${E.side>0?'Black':'White'} wins`:'Draw by stalemate'):seen[k]>2?'Draw by repetition':E.half>=100?'Draw by the 50-move rule':!left.length||bishops||(left.length===1&&left[0][0]===2)?'Draw. Neither side can mate':'';
   return true}
 // The ending plays after a mating move, then opens the start screen. Undo, New game or leaving bumps job, which calls it off.
-function furl(){$('boast')?.remove();$('flag')?.remove();document.querySelectorAll('.peace').forEach(e=>e.remove());document.querySelector('.mated')?.classList.remove('mated')}
+function furl(){$('boast')?.remove();$('onward')?.remove();$('flag')?.remove();document.querySelectorAll('.peace').forEach(e=>e.remove());document.querySelector('.mated')?.classList.remove('mated')}
 function finale(){const s=E.king(),id=job,col=flip?7-(s&7):s&7,row=flip?s>>4:H-1-(s>>4),d=col<4?1:-1,x=d>0?1:36;
   sq[s].classList.add('mated');
   // Ten units are one square; the pole stands where the cross was and the flag flies toward the middle of the board.
@@ -516,7 +517,8 @@ const uci=m=>sqName(m.f)+sqName(m.t)+' nbrq'.charAt(m.p-1).trim();
 function answer(f,t,p,slide){const at=lab,m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);E.make(m);const mate=E.inCheck()&&!E.legal().length;E.undo();sel=-1;
   if(!mate&&uci(m)!==at.line[at.n]){render();tell(7);const b=$('board');b.classList.remove('wrong');b.offsetWidth;b.classList.add('wrong');return}
   const go=(m,s)=>{apply(m.f,m.t,m.p);hint=null;at.n++;at.done=mate||at.n>=at.line.length;if(at.done){at.text=at.helped?'Done, with help':'Solved!';if(!at.helped){solved[PUZZLES[at.i].id]=1;store()}}render();glide(m.f,m.t,s)};
-  go(m,slide);if(at.done){tell(8,at.helped?'You saw the answer, so this one is not counted yet. Try it again later.':`You have solved ${done()} of ${PUZZLES.length}.`);$('rung').textContent=$('rung').textContent.replace(/\d+$/,done());at.tools();return}
+  go(m,slide);if(at.done){tell(8,at.helped?'You saw the answer, so this one is not counted yet. Try it again later.':`You have solved ${done()} of ${PUZZLES.length}.`);$('rung').textContent=$('rung').textContent.replace(/\d+$/,done());at.tools();
+    $('board').insertAdjacentHTML('beforeend','<button id="onward" aria-label="Next puzzle">Next</button>');$('onward').onclick=()=>puzzle(after(at.i));$('onward').focus({preventScroll:true});return}
   tell(1,'Keep going.');setTimeout(()=>{if(lab===at)go(legal.find(m=>uci(m)===at.line[at.n]),true)},650)}
 // Review page: a coach and the last ten finished games.
 function shelf(){$('past').innerHTML=`<h2 style="margin-top:0">Choose your trainer</h2>${coaches()}<h2>Choose a game</h2>${past.length?`<div class="past">${past.map((g,i)=>`<button data-g="${i}">${face(g.bot)}<span>${['Won against','Lost to','Drew with'][g.how]} ${BOTS[g.bot][0]}<small>${MODS[g.mod]||'Normal chess'}, ${Math.ceil(g.mv.length/2)} moves</small></span></button>`).join('')}</div>`:'<p>Finish a game against a bot and it shows up here. Your last ten games are kept.</p>'}<p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
