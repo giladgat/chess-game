@@ -1,4 +1,4 @@
-# Chess
+# Kingfall
 
 A browser chess game against 55 illustrated bots in nine themes, from easy to hard.
 
