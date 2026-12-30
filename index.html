@@ -79,12 +79,12 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
 #lobby{overflow-x:clip;min-height:100dvh;display:grid;grid-template-rows:1fr auto;text-align:center}
 #lobby>div{align-self:center;padding:16px 16px 8px}#lobby h1{font-size:clamp(52px,12vw,96px)}
-#lobby nav{display:grid;gap:12px;width:min(300px,100%);margin:16px auto 0}#lobby nav button{height:76px;padding:0;background:var(--gold);color:var(--bg);font:400 66px/1 "Abril Fatface",Georgia,serif}
+#lobby nav{display:grid;gap:10px;width:min(300px,100%);margin:16px auto 0}#lobby nav button{height:62px;padding:0;background:var(--gold);color:var(--bg);font:400 56px/1 "Abril Fatface",Georgia,serif}
 /* Lettered like the title and widened to run most of the way across the button. */
-#lobby nav span{display:block;letter-spacing:.06em;margin-right:-.06em;transform:translateY(-.05em) scaleX(1.72)}
-#lobby #start2 span{transform:translateY(-.05em) scaleX(1.44)}
-#lobby #start4 span,#lobby #start5 span{font-size:52px;transform:translateY(-.05em) scaleX(1.25)}#lobby #start5 span{transform:translateY(-.05em) scaleX(1.31)}
-#lobby #start3 span{font-size:31px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.1em) scaleX(1.8)}
+#lobby nav span{display:block;letter-spacing:.06em;margin-right:-.06em;transform:translateY(-.05em) scaleX(2.02)}
+#lobby #start2 span{transform:translateY(-.05em) scaleX(1.7)}
+#lobby #start6 span{font-size:36px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.05em) scaleX(1.2)}#lobby #start4 span,#lobby #start5 span{font-size:46px;transform:translateY(-.05em) scaleX(1.41)}#lobby #start5 span{transform:translateY(-.05em) scaleX(1.48)}
+#lobby #start3 span{font-size:26px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.1em) scaleX(2.1)}
 /* The player's name, shrunk by royal() until it fits. */
 #royal{justify-self:center;width:auto;max-width:100%;height:clamp(84px,17vh,150px);margin-bottom:12px;padding:0 16px;background:none;color:var(--gold);font:900 96px/1 "Cinzel Decorative","Abril Fatface",Georgia,serif;white-space:nowrap;text-shadow:0 3px 0 #0007}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
@@ -132,20 +132,25 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 #tools button:last-child:nth-child(odd){grid-column:1/-1}#tools .wide{grid-column:1/-1}#tools .go{background:var(--gold);color:#2a0a0e}.lab #moves [data-j]{cursor:pointer}#moves .bad{color:#ff9d8a}#moves .now{color:var(--gold)}
 #onward{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:8;width:auto;min-height:0;padding:.1em .6em .2em;border-radius:12px;background:var(--gold);color:#2a0a0e;font:400 clamp(44px,12vw,64px)/1.2 "Abril Fatface",Georgia,serif;box-shadow:0 0 0 4px #2a0a0e,0 10px 24px #000a;animation:onward .35s .45s cubic-bezier(.3,1.4,.6,1) backwards}@keyframes onward{from{opacity:0;pointer-events:none;transform:scale(.4)}}
 .wrong{animation:wrong .35s}@keyframes wrong{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-/* Puzzles and Review pages. */
+/* The trainer's thoughts, in the order to think them. */
+#steps{margin:0;padding:12px 14px 12px 34px;border-radius:6px;background:#fff8ec;color:#2a1216;font-size:15px;line-height:1.35}#steps[hidden]{display:none}#steps li+li{margin-top:8px}#steps b{display:block}#steps li::marker{font-weight:600}
+.lab.spar #foe #say{display:block;min-height:104px}#say b{display:block}#foe #more{display:block;min-height:36px;margin:8px 0 0 auto;padding:0 14px;background:var(--gold);color:#2a0a0e}@media(max-width:700px){.lab.spar #foe #say{min-height:142px}.spar #name{font-size:24px}}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.picks [aria-pressed=true]{background:var(--gold);color:#2a0a0e}
+/* Puzzles, Review and Trainer pages. */
 .train{max-width:760px;margin:20px auto 40px}.train h2{margin:26px 0 10px;font:400 24px/1.1 "Abril Fatface",Georgia,serif}.train p{margin:0}
 .coaches{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}.coaches button{padding:0 0 6px;overflow:hidden;font-size:14px;line-height:1.1}.coaches svg{display:block;width:100%;margin-bottom:6px}.coaches [aria-pressed=true]{background:var(--gold);color:#2a0a0e;outline:3px solid var(--gold)}
 .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}.nums button{padding:0;min-height:52px;font-size:18px}.nums .on{background:var(--gold);color:#2a0a0e}
 .past{display:grid;gap:8px}.past button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 14px 8px 8px;font-size:18px}.past svg{flex:none;width:56px;height:56px;border-radius:5px}.past small{display:block;font-weight:400;font-size:15px}
 .train .go{background:var(--gold);color:#2a0a0e;width:auto;padding:0 28px;margin-top:14px}
 </style></head><body>
-<section id="lobby"><div><h1>Chess</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start4"><span>Puzzles</span></button><button id="start5"><span>Review</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><button id="royal"></button></section>
+<section id="lobby"><div><h1>Kingfall</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start4"><span>Puzzles</span></button><button id="start5"><span>Review</span></button><button id="start6"><span>Play Trainer</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><button id="royal"></button></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid" class="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1><p id="pick" role="status"></p><button id="go">Play</button></header><div id="tiles"></div></section>
 <div id="scene"></div>
 <section id="stats" class="page" aria-label="Stats" hidden><header><button id="shut">Back</button><h1>Stats</h1><button id="gear">Settings</button></header><div id="sheet"></div></section>
 <section id="puzzles" class="page" aria-label="Puzzles" hidden><header><button data-home>Back</button><h1>Puzzles</h1></header><div id="quiz" class="train"></div></section>
 <section id="review" class="page" aria-label="Review" hidden><header><button data-home>Back</button><h1>Review a game</h1></header><div id="past" class="train"></div></section>
+<section id="spar" class="page" aria-label="Play your trainer" hidden><header><button data-home>Back</button><h1>Play your trainer</h1></header><div id="ring" class="train"></div></section>
 <section id="settings" class="page" aria-label="Settings" hidden><header><button data-to="stats">Back</button><h1>Settings</h1></header><div id="rows" class="col"></div></section>
 <section id="themes" class="page" aria-label="Theme" hidden><header><button data-to="settings">Back</button><h1>Theme</h1></header><div id="boards"></div></section>
 <section id="sets" class="page" aria-label="Special pieces" hidden><header><button data-to="settings">Back</button><h1>Special pieces</h1></header><div id="packs" class="packs"></div></section>
@@ -157,6 +162,7 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 <aside>
 <p id="status" role="status"></p>
 <label>You play<select id="mode"><option value="1">White</option><option value="-1">Black</option></select></label>
+<ol id="steps" aria-label="Think it through" hidden></ol>
 <div class="row" id="tools"></div>
 <ol id="moves" aria-label="Moves" tabindex="0"></ol>
 <div class="row"><button id="undo">Undo</button><button id="hint">Hint</button><button id="flip">Flip board</button><button id="new">New game</button><button id="look" hidden>Review this game</button></div>
@@ -285,18 +291,18 @@ let mv=[],prev=null,made=[],sans=[],seen={},legal=[],sel=-1,flip=false,hint=null
 const worker=new Worker(URL.createObjectURL(new Blob([`const engine=${engine},B={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true),dragon:engine(8,false,false,true)};onmessage=({data:d})=>{const E=B[d.mod];E.load();const seen={};const n=()=>seen[E.key()]=1;n();for(const[f,t,p]of d.mv){E.make(E.legal().find(m=>m.f===f&&m.t===t&&m.p===p));n()}postMessage({id:d.id,m:E.think(d.how,seen)})}`],{type:'text/javascript'})));
 // lab is the puzzle or review on the board, or null in a game. me is the player's side in it, foe the name of the other side.
 let lab=null,past=[],solved={}; // past: finished games, newest first. solved: puzzles done, by group and number.
-const mode=()=>lab?lab.me:+$('mode').value,human=()=>lab?!!lab.line&&!lab.done&&E.side===lab.me:!over&&(!mode()||E.side===mode());
+const mode=()=>lab?lab.me:+$('mode').value,human=()=>lab?!!(lab.line||lab.spar)&&!lab.done&&E.side===lab.me:!over&&(!mode()||E.side===mode());
 // tally: wins, losses and draws per game key (mod + bot), and streaks. scored marks games already counted, so undoing the last
 // move and winning again doesn't count twice.
 const blank=()=>({by:{},streak:0,best:0,fast:null});
-let tally=blank(),scored={},opts={chat:true,slips:true,custom:true,dots:true,coords:true,theme:-1,last:-1,lastPack:-1,lastView:-1,pack:-1,view:-1,name:'',pic:-1,coach:54}; // theme and pack -1 are each bot's own board and pieces; view -1 is no picture; last, lastPack and lastView are the special ones to go back to
-const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1,tally,scored,opts,past,solved});
+let tally=blank(),scored={},opts={chat:true,slips:true,custom:true,dots:true,coords:true,theme:-1,last:-1,lastPack:-1,lastView:-1,pack:-1,view:-1,name:'',pic:-1,coach:54,level:1,side:1}; // theme and pack -1 are each bot's own board and pieces; view -1 is no picture; last, lastPack and lastView are the special ones to go back to
+const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1,tally,scored,opts,past,solved,duel});
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // Profile pictures: [piece, chess set].
 const PICS=[[1,9],[2,9],[3,9],[4,9],[5,9],[6,9],[10,0],[-10,6],[2,0],[6,1],[1,2],[6,7]],mug=()=>PICS[opts.pic]?themedPiece(...PICS[opts.pic]):'';
 const store=()=>{try{localStorage.setItem('chess-bots',JSON.stringify(state()))}catch{}};
 function score(){const k=mod+bot,how=!over.startsWith('Checkmate')?2:E.side===mode()?1:0;if(!mode())return;
-  const again=scored[k]?past.findIndex(g=>g.mod+g.bot===k):-1;if(again>=0)past.splice(again,1); // the same game ending again after an undo
+  const again=scored[k]?past.findIndex(g=>g.lv===undefined&&g.mod+g.bot===k):-1;if(again>=0)past.splice(again,1); // the same game ending again after an undo
   past.unshift({mv:mv.slice(),mod,bot,me:mode(),how});past.length=Math.min(past.length,10);
   if(scored[k])return;scored[k]=1;(tally.by[k]??=[0,0,0])[how]++;
   tally.streak=how?0:tally.streak+1;tally.best=Math.max(tally.best,tally.streak);
@@ -315,12 +321,12 @@ function apply(f,t,p){const m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);if(!m)ret
   return true}
 // The ending plays after a mating move, then opens the start screen. Undo, New game or leaving bumps job, which calls it off.
 function furl(){$('boast')?.remove();$('onward')?.remove();$('flag')?.remove();document.querySelectorAll('.peace').forEach(e=>e.remove());document.querySelector('.mated')?.classList.remove('mated')}
-function finale(){const s=E.king(),id=job,col=flip?7-(s&7):s&7,row=flip?s>>4:H-1-(s>>4),d=col<4?1:-1,x=d>0?1:36;
+function finale(stay){const s=E.king(),id=job,col=flip?7-(s&7):s&7,row=flip?s>>4:H-1-(s>>4),d=col<4?1:-1,x=d>0?1:36;
   sq[s].classList.add('mated');
   // Ten units are one square; the pole stands where the cross was and the flag flies toward the middle of the board.
   $('board').insertAdjacentHTML('beforeend',`<svg id="flag" viewBox="0 0 37 18" role="img" aria-label="White flag: Checkmate" style="--lean:${d*3}deg;width:42.550%;left:${4+11.5*(col+.5-x/10)}%;top:${(4+11.5*(row-1.500))/(8+11.5*H)*100}%"><path class="pole" d="M${x} 17.500V.8" stroke="#6b4322" stroke-width="1" stroke-linecap="round"/><g class="cloth" style="transform-origin:${d>0?'left':'right'} center"><path d="M1 1.500q9-1.800 17.500 0t17.500 0v10.500q-9 1.800-17.500 0T1 12z" fill="#fff" stroke="#c9c2bb" stroke-width=".3"/><text x="18.500" y="8.900">Checkmate</text></g></svg>`);
   $('flag').scrollIntoView({block:'center',behavior:'smooth'});
-  setTimeout(()=>{if(id===job)exit($('lobby'))},5500)}
+  if(!stay)setTimeout(()=>{if(id===job)exit($('lobby'))},5500)}
 // Stalemate: each king's flag may fly left or right, higher or lower, straight above its cross or a little to the side;
 // take the pair that covers the least. Measured in squares from the board's top left corner.
 function peace(){const W=2.9,T=1.8,hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
@@ -356,7 +362,7 @@ function swell(e){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retur
 function boast(){const m=made[made.length-1];if(m?.on)return banner(m.e===m.t?'Bonk!':m.c?'Splat!':['Whoops!','Wheee!','Slippery!'][made.length%3],'',sq[m.e]);if(m?.up){banner(m.up===10?'Dragon!':'Level up!','',sq[m.e]);swell(sq[m.e]);return}if(mod!=='animal'||m?.x!==2)return;
   banner('Elephant’s reward!','Once, it can move like a bishop, up to 3 squares');
   swell(sq[m.t>m.f?m.t-1:m.t+1])}
-function play(f,t,p,slide=true){if(lab)return answer(f,t,p,slide);if(!apply(f,t,p))return;mv.push([f,t,p]);if(over)score();prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
+function play(f,t,p,slide=true){if(lab)return(lab.move||answer)(f,t,p,slide);if(!apply(f,t,p))return;mv.push([f,t,p]);if(over)score();prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
   glide(f,t,slide);
   if(over.startsWith('Checkmate'))finale();else{boast();if(over==='Draw by stalemate')peace();next()}}
 function glide(f,t,slide){
@@ -444,7 +450,7 @@ const look=(own,m)=>{dress(!opts.custom?20:EXTRA[opts.theme-9]?opts.theme:own);s
 function enter(i,m=''){size(m);bot=i;open=true;prev=null;flip=mode()<0;$('pic').innerHTML=face(i);$('name').textContent=BOTS[i][0];$('rung').textContent=`${BOTS[i][1][0].toUpperCase()+BOTS[i][1].slice(1)}, bot ${i+1} of ${BOTS.length}${m?', '+MODS[m]:''}`;if(i===MASTER&&!m)wake().catch(()=>{});
   look(Math.min(i/6|0,THEMES.length-1),m);show(document.querySelector('main'));layout();rebuild(games[m+i]);if(over)rebuild([]);render();said=new Set;say([0],true);if(m==='banana'&&!mv.length)banner('Mind the bananas!','Land on a peel and you slip one square further');if(m==='dragon'&&!mv.length)banner('Capture to level up!','Pawn, knight, bishop, rook, queen, dragon');next()}
 function start(d){if(!d?.games)try{d={...JSON.parse(localStorage.getItem('chess-bots')),bot:-1}}catch{}
-  if(d?.games){games=d.games;$('mode').value=d.mode;tally={...tally,...d.tally};scored=d.scored||{};past=d.past||[];solved=d.solved||{};Object.assign(opts,d.opts)}
+  if(d?.games){games=d.games;$('mode').value=d.mode;tally={...tally,...d.tally};scored=d.scored||{};past=d.past||[];solved=d.solved||{};duel=d.duel||null;Object.assign(opts,d.opts)}
   fit();
   if(d?.bot>=0&&BOTS[d.bot])enter(d.bot,d.mod)}
 const fit=()=>{document.body.classList.toggle('nodots',!opts.dots);document.body.classList.toggle('nocoords',!opts.coords);$('scene').innerHTML=SCENES[opts.view]?scene(opts.view):'';royal()};
@@ -484,7 +490,7 @@ function faces(){$('call').value=opts.name;$('faces').innerHTML=PICS.map((p,i)=>
 const ALL=[6,5,4,3,2,1];
 function packs(){$('packs').innerHTML=[-1,...PACKS.keys()].map(i=>{const t=i<0?-1:i+10;return`<button data-t="${t}" aria-pressed="${opts.pack===t}">${[...ALL,...ALL.map(p=>-p)].map((p,j)=>themedPiece(p,i<0?j%6:t)).join('')}<span>${PACKS[i]||'Each bot’s own'}</span></button>`}).join('')}
 function views(){$('views').innerHTML=[-1,...SCENES.keys()].map(i=>`<button data-t="${i}" aria-pressed="${opts.view===i}">${i<0?'<i></i>':scene(i,'mini')}${SCENES[i]||'Plain'}</button>`).join('')}
-const PAGE={puzzles:quiz,review:shelf,stats:sheet,settings:rows,themes:boards,sets:packs,scenes:views,profile:faces},visit=id=>{PAGE[id]();show($(id))};
+const PAGE={spar:gym,puzzles:quiz,review:shelf,stats:sheet,settings:rows,themes:boards,sets:packs,scenes:views,profile:faces},visit=id=>{PAGE[id]();show($(id))};
 $('gear').onclick=()=>visit('settings');
 for(const p of document.querySelectorAll('.page'))p.addEventListener('click',e=>{const k=e.target.closest('[data-to]');if(k)visit(k.dataset.to)});
 // Off goes back to the bots' own boards or pieces, or the plain background; On brings back the last special one, or opens the page to choose the first.
@@ -495,14 +501,14 @@ $('rows').onclick=e=>{const p=e.target.dataset.s;if(p){const[key,first,last]=SPE
 for(const[id,key]of[['boards','theme'],['packs','pack'],['views','view']])$(id).onclick=e=>{const k=e.target.closest('button');if(!k)return;const old=Object.values(SPECIAL).find(v=>v[0]===key);if(opts[key]>=old[1])opts[old[2]]=opts[key];opts[key]=+k.dataset.t;if(key!=='view')opts.custom=true;fit();store();for(const b of $(id).children)b.setAttribute('aria-pressed',b===k)};
 $('call').oninput=()=>{opts.name=$('call').value.trim();store()};
 $('faces').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=+k.dataset.p;opts.pic=opts.pic===i?-1:i;store();faces();$('faces').children[i].focus()};
-const exit=to=>{furl();quiet();dress();lab=null;document.querySelector('main').classList.remove('lab');open=false;job++;busy=false;show(to)};
-$('leave').onclick=()=>{if(lab){const p=lab.line?'puzzles':'review';exit($(p));visit(p);return}if(mod){exit($('mods'));$('go').focus();return}exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
+const exit=to=>{furl();quiet();$('steps').hidden=true;dress();lab=null;document.querySelector('main').classList.remove('lab');open=false;job++;busy=false;show(to)};
+$('leave').onclick=()=>{if(lab){const p=lab.home||(lab.line?'puzzles':'review');exit($(p));visit(p);return}if(mod){exit($('mods'));$('go').focus();return}exit($('squares'));$('grid').querySelector(`[data-i="${bot}"]`).focus()};
 // Puzzles and review. Both use the game's board with a coach in the bot's place; see lab.
 const MARK=['','','?!','?','??'],done=()=>PUZZLES.filter(p=>solved[p.id]).length;
 const coaches=()=>`<div class="coaches">${Object.keys(COACH).map(i=>`<button data-c="${i}" aria-pressed="${opts.coach==i}">${face(+i)}${BOTS[i][0]}</button>`).join('')}</div>`;
 const tell=(n,more='')=>{clearTimeout(hush);$('say').textContent=(n<0?'':COACH[opts.coach][n]+' ')+more;$('say').classList.remove('off')};
 const tools=list=>{$('tools').innerHTML=list.map(([t,,off,go],i)=>`<button data-i="${i}" ${off?'disabled':''} class="${go===1?'go':go||''}">${t}</button>`).join('');$('tools').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=k.dataset.i;list[i][1]();$('tools').querySelector(`[data-i="${i}"]:enabled`)?.focus({preventScroll:true})}};
-function bench(l,m=''){size(m);open=false;prev=null;lab=l;flip=l.me<0;document.querySelector('main').classList.add('lab');$('leave').textContent=l.line?'Puzzles':'Review';$('pic').innerHTML=face(opts.coach);$('name').textContent=BOTS[opts.coach][0];look(8,m);show(document.querySelector('main'));layout()}
+function bench(l,m=''){size(m);open=false;prev=null;lab=l;flip=l.me<0;document.querySelector('main').classList.add('lab');document.querySelector('main').classList.toggle('spar',!!l.spar);$('leave').textContent=l.home?'Trainer':l.line?'Puzzles':'Review';$('steps').hidden=true;$('pic').innerHTML=face(opts.coach);$('name').textContent=BOTS[opts.coach][0];look(8,m);show(document.querySelector('main'));layout()}
 function quiz(){const n=done();$('quiz').innerHTML=`<div class="totals" style="grid-template-columns:1fr 1fr"><div><b>${n}</b>Solved</div><div><b>${PUZZLES.length-n}</b>To go</div></div><button class="go" data-next>${n&&n<PUZZLES.length?'Next puzzle':'Start'}</button>
   ${[...new Set(PUZZLES.map(p=>p.group))].map(g=>`<h2>${g}</h2><div class="nums">${PUZZLES.map((p,i)=>p.group!==g?'':`<button data-p="${i}" class="${solved[p.id]?'on':''}" aria-label="${g}, puzzle ${p.no}${solved[p.id]?', solved':''}">${p.no}</button>`).join('')}</div>`).join('')}<h2>Your coach</h2>${coaches()}`}
 // The first unsolved puzzle after i, or simply the next one when all are done.
@@ -526,19 +532,22 @@ const idea=(m,n)=>{const k=kind(E.b[m.f]),own=NAMES[k],me=E.side,safe=!E.attacke
   return n.endsWith('#')?'It is checkmate.':m.c?`It takes a ${Math.abs(m.c)===10?'dragon':NAMES[kind(m.c)]}${n.endsWith('+')?' with check':''}.`:m.p?'It turns your pawn into a stronger piece.':m.x===2?'It moves your king away from the center, where it is safer.':
     k>1&&k<6&&safe&&!n.endsWith('+')&&E.attacked(m.f,-me)?`It moves your ${own} off a square they attack.`:n.endsWith('+')?'It gives check.':hits&&m.e===m.t&&(safe||k===1)?`It attacks their ${NAMES[hits]}.`:(k===2||k===3)&&m.f>>4===(me>0?0:H-1)?`It brings your ${own} into the game.`:k===1&&H===8&&[51,52,67,68].includes(m.t)?'It takes space in the center.':''};
 // Review page: a coach and the last ten finished games.
-function shelf(){$('past').innerHTML=`<h2 style="margin-top:0">Choose your trainer</h2>${coaches()}<h2>Choose a game</h2>${past.length?`<div class="past">${past.map((g,i)=>`<button data-g="${i}">${face(g.bot)}<span>${['Won against','Lost to','Drew with'][g.how]} ${BOTS[g.bot][0]}<small>${MODS[g.mod]||'Normal chess'}, ${Math.ceil(g.mv.length/2)} moves</small></span></button>`).join('')}</div>`:'<p>Finish a game against a bot and it shows up here. Your last ten games are kept.</p>'}<p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
+function shelf(){$('past').innerHTML=`<h2 style="margin-top:0">Choose your trainer</h2>${coaches()}<h2>Choose a game</h2>${past.length?`<div class="past">${past.map((g,i)=>`<button data-g="${i}">${face(g.bot)}<span>${['Won against','Lost to','Drew with'][g.how]} ${BOTS[g.bot][0]}<small>${g.lv>=0?`Trainer game, ${LEVELS[g.lv][0].toLowerCase()}`:MODS[g.mod]||'Normal chess'}, ${Math.ceil(g.mv.length/2)} moves</small></span></button>`).join('')}</div>`:'<p>Finish a game against a bot and it shows up here. Your last ten games are kept.</p>'}<p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
 // What the best move is after each move of a game, and its score for the side to move: Stockfish for normal chess if it loads, or the built-in search.
 let probe=0;
-const search=(list,m)=>new Promise(ok=>{const id='r'+ ++probe;worker.onmessage=({data})=>{if(data.id===id)ok([data.m.f,data.m.t,data.m.p,Math.abs(data.m.s)>9e4?Math.sign(data.m.s)*(1e5-Math.ceil((1e5-Math.abs(data.m.s))/2)):Math.round(data.m.s)])};worker.postMessage({id,mv:list,how:{max:30,ms:300,noise:0,slip:0},mod:m})});
+const search=(list,m,how={max:30,ms:300,noise:0,slip:0})=>new Promise(ok=>{const id='r'+ ++probe;worker.onmessage=({data})=>{if(data.id===id)ok([data.m.f,data.m.t,data.m.p,Math.abs(data.m.s)>9e4?Math.sign(data.m.s)*(1e5-Math.ceil((1e5-Math.abs(data.m.s))/2)):Math.round(data.m.s)])};worker.postMessage({id,mv:list,how,mod:m})});
+// Stockfish's best move in the same form, and the chance to win, in percent, that a score is worth.
+const consult=async(sf,list,ms)=>{const[u,cp]=await inTime(sf(list,ms),8000),q=s=>s.charCodeAt(0)-97+(s[1]-1)*16;return[q(u),q(u.slice(2)),u[4]?' nbrq'.indexOf(u[4])+1:0,cp]};
+const win=s=>100/(1+Math.exp(-.00368208*s));
 async function study(g){const at={me:g.me,foe:BOTS[g.bot][0],all:[],grade:[],at:0,text:'Studying your game'};bench(at,g.mod);$('rung').textContent=`Your game against ${at.foe}${g.mod?', '+MODS[g.mod]:''}`;rebuild([]);render();tell(-1,'Give me a moment with your game.');tools([]);
   const n=g.mv.length;let sf=null;
   if(!g.r){const r=[];if(!g.mod)sf=await inTime(wake(),30000).catch(()=>null);
     for(let i=0;i<n;i++){if(lab!==at)return;at.text=`Studying your game: ${Math.round(100*i/n)}%`;$('status').textContent=at.text;const list=g.mv.slice(0,i);let x=null;
-      if(sf)try{const[u,cp]=await inTime(sf(list,200),8000),q=s=>s.charCodeAt(0)-97+(s[1]-1)*16;x=[q(u),q(u.slice(2)),u[4]?' nbrq'.indexOf(u[4])+1:0,cp]}catch{sf=null}
+      if(sf)try{x=await consult(sf,list,200)}catch{sf=null}
       r.push(x||await search(list,g.mod))}
     if(lab!==at)return;g.r=r;store()}
   // Walk the game once for the names of the moves, then grade the player's moves by how much of the chance to win each one cost.
-  const better=[],why=[],takes=[],win=s=>100/(1+Math.exp(-.00368208*s)),mine=i=>(i%2?-1:1)===g.me;
+  const better=[],why=[],takes=[],mine=i=>(i%2?-1:1)===g.me;
   for(let i=0;i<n;i++){const[f,t,p]=g.r[i],m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);better.push(m?san(m):'');why.push(m?idea(m,better[i]):'');takes.push(m?.c?Math.abs(m.c)===10?'dragon':NAMES[kind(m.c)]:'');if(!apply(...g.mv[i]))break}
   const all=sans.slice(),end=over,loss=[],value=i=>i<n?g.r[i][3]:end.startsWith('Checkmate')?-1e5:0;
   for(let i=0;i<n;i++){const same=g.r[i].slice(0,3).join()===g.mv[i].join();loss[i]=same?0:Math.max(0,win(value(i))-win(-value(i+1)));at.grade[i]=!mine(i)?-1:same||i===n-1&&end.startsWith('Checkmate')?0:loss[i]<10?1:loss[i]<20?2:loss[i]<30?3:4}
@@ -564,9 +573,80 @@ async function study(g){const at={me:g.me,foe:BOTS[g.bot][0],all:[],grade:[],at:
   const step=()=>{if(lab!==at||!at.auto)return;const k=at.at;if(!at.peek&&at.grade[k-1]>1&&better[k-1])return go(k-1,true);const to=k+(at.peek?2:1);
     if(to<=n)return go(to);at.auto=false;go(n);at.text='What to work on';$('status').textContent=at.text;tell(-1,lesson)};
   at.jump=k=>{at.auto=false;go(k)};at.auto=true;go(0)}
+// Play your trainer: a normal game in which the coach explains each of his moves, walks through what to look at before
+// yours, and stops you when a move loses a lot. Each level is a name and the bot whose strength it borrows.
+const LEVELS=[['Beginner',4],['Easy',14],['Medium',26],['Hard',45],['Master',MASTER]];
+let duel=null; // the unfinished game with a trainer: {mv,lv,me,coach,grade}
+function gym(){$('ring').innerHTML=`${duel?`<button class="go" data-on>Continue against ${BOTS[duel.coach][0]}, ${LEVELS[duel.lv][0]}</button>`:''}<h2${duel?'':' style="margin-top:0"'}>Choose your trainer</h2>${coaches()}
+  <h2>Choose the difficulty</h2><div class="picks">${LEVELS.map(([t],i)=>`<button data-l="${i}" aria-pressed="${opts.level===i}">${t}</button>`).join('')}</div>
+  <h2>You play</h2><div class="picks">${[[1,'White'],[-1,'Black']].map(([v,t])=>`<button data-m="${v}" aria-pressed="${opts.side===v}">${t}</button>`).join('')}</div>
+  <button class="go" data-new>${duel?'Start a new game':'Start'}</button><p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
+const fresh=()=>spar({mv:[],lv:opts.level,me:opts.side,coach:opts.coach,grade:[]});
+$('ring').onclick=e=>{const k=e.target.closest('button');if(!k)return;const d=k.dataset;if('on'in d)return spar(duel);if('new'in d)return fresh();
+  const key=d.c?'coach':d.l?'level':'side';opts[key]=+(d.c||d.l||d.m);store();for(const b of k.parentNode.children)b.setAttribute('aria-pressed',b===k)};
+const the=p=>NAMES[kind(p)],SCOUT=engine();
+// The board as it stands with side s to move, for asking what that side could do next.
+const fen=s=>Array.from({length:8},(_,i)=>{let r='';for(let f=0;f<8;f++){const p=E.b[(7-i)*16+f];r+=p?(p>0?' PNBRQK':' pnbrqk')[Math.abs(p)]:1}return r}).join('/')+` ${s>0?'w':'b'} - - 0 1`;
+// What the side to move in X has: checks, mates on the spot, and captures that win something, best first, one for each piece that can be taken.
+function chances(X){const out={checks:0,mates:[],wins:[]};
+  for(const m of X.legal()){const own=X.b[m.f];X.make(m);const r=X.legal(),chk=X.inCheck(),back=r.some(o=>o.c&&o.t===m.t);X.undo();
+    if(chk){out.checks++;if(!r.length)out.mates.push(m)}
+    const gain=m.c&&m.x!==1?VALUE[kind(m.c)]-(back?VALUE[kind(own)]:0):0;if(gain>0)out.wins.push({m,gain,back,own})}
+  out.wins=out.wins.sort((a,b)=>b.gain-a.gain).filter((w,i,a)=>a.findIndex(o=>o.m.t===w.m.t)===i);return out}
+// The same reason, told by the one who made the move.
+const flipped=t=>t.replace(/\b(your|their|they)\b/g,w=>({your:'my',their:'your',they:'you'})[w]);
+// Run f on the position before the last move.
+const earlier=f=>{const now=legal,m=made[made.length-1];E.undo();legal=E.legal();const r=f(m);E.make(m);legal=now;return r};
+const found=a=>legal.find(m=>m.f===a[0]&&m.t===a[1]&&m.p===a[2]);
+function spar(d){opts.coach=d.coach;const at={spar:true,home:'spar',me:d.me,foe:BOTS[d.coach][0],grade:d.grade.slice(),text:''},[level,power]=LEVELS[d.lv];
+  bench(at);$('rung').textContent=`Your trainer, ${level.toLowerCase()} level`;rebuild(d.mv);
+  let sf=null,line=Promise.resolve(),best=null,saw=null;wake().then(b=>sf=b).catch(()=>{});
+  // The best move in a position, its score, and whether Stockfish said so. One question at a time.
+  const queue=f=>line=line.then(()=>lab===at?f():null),brain=(list,ms=350)=>queue(async()=>{if(sf)try{return[...await consult(sf,list,ms),1]}catch{sf=null}return[...await search(list,''),0]});
+  const steps=list=>{$('steps').innerHTML=list.map(([q,a])=>`<li><b>${q}</b>${a}</li>`).join('');$('steps').hidden=!list.length};
+  const save=()=>{duel={mv:mv.slice(),lv:d.lv,me:d.me,coach:d.coach,grade:at.grade.slice()};store()},live=id=>lab===at&&job===id;
+  const cost=(a,b)=>Math.max(0,win(a[3])-win(-b[3]));
+  // What the best move is about, without giving it away.
+  const plan=(m,threat)=>{const n=san(m),own=the(E.b[m.f]),why=idea(m,n);return n.endsWith('#')?'You can win right now. Look at every check.':m.c?'I would start with your captures. One of them is the best move here.':m.p?'You have a pawn that is ready to become a queen.':m.x===2?'Your king is still in the center. Castle to make it safe.':/off a square/.test(why)?`Your ${own} is under attack. Find it a better square.`:n.endsWith('+')?'I would look at your checks first. One of them is strong.':/attacks their/.test(why)?`Look for a move that attacks my ${why.match(/(\w+)\.$/)[1]}.`:/into the game/.test(why)?`Bring out a new piece. I would look at a ${own} that is still at home.`:/space/.test(why)?'Take space in the center with a pawn.':E.inCheck()?`Get out of check first. I would use your ${own}.`:threat?`Deal with my threat, or make a bigger one. I would look at your ${own}.`:`Nothing is urgent, so make a piece better. I would look at your ${own}${own==='king'||own==='queen'?'':'s'}.`};
+  function thoughts(slip){const me=chances(E),chk=E.inCheck(),list=[];let mine=null;if(!chk){SCOUT.load(fen(-at.me));mine=chances(SCOUT)}
+    if(made.length)list.push(['What did my move do?',earlier(m=>{const n=sans[sans.length-1];return`I played ${n}. ${flipped(idea(m,n))||'It is a quiet move.'}`})+(slip?' But I think I slipped. Can you see why?':'')]);
+    else list.push(['Where do I start?','Every game starts with the same three jobs: take the center, bring out your pieces, and make your king safe.']);
+    if(made.length)list.push(['Is anything of yours in danger?',chk?'Yes, your king is in check. Can you take the piece, block it, or move the king?':mine.mates.length?`Yes! I am threatening checkmate on ${sqName(mine.mates[0].t)}. Stop that first.`:mine.wins.length?mine.wins.slice(0,2).map(({m,back,own})=>`I can take your ${the(m.c)} on ${sqName(m.t)}${back?` with a ${the(own)}, which is worth less`:', and you can’t take back'}.`).join(' '):'I don’t see a piece I can win by just taking it.']);
+    if(made.length)list.push(['What can you check or take?',me.mates.length?'Look at every check. One of them ends the game!':me.wins.length?me.wins.slice(0,2).map(({m,back,own})=>`Your ${the(own)} can take my ${the(m.c)} on ${sqName(m.t)}${back?'. I can take back, but you get more':', and I can’t take back'}.`).join(' ')+(me.wins.some(w=>w.m.t===best[1])?'':' But look twice, because I see something better.'):me.checks?`You have ${me.checks===1?'one check':me.checks+' checks'}, but no capture that simply wins something.`:'No checks, and no capture that simply wins something.']);
+    const m=found(best);if(m)list.push(['So what is the plan?',plan(m,mine&&(mine.mates.length||mine.wins.length))]);steps(list);
+    // The bubble gives the same thoughts one at a time, so they can be followed without leaving the board.
+    const talk=i=>{const e=$('say');if(!i)e.textContent+=' '+list[0][1];else e.innerHTML=`<span><b>${list[i][0]}</b> ${list[i][1]}</span>`;if(!list[i+1])return;
+      e.insertAdjacentHTML('beforeend','<button id="more">Next thought</button>');$('more').onclick=()=>{talk(i+1);$('more')?.focus({preventScroll:true})}};talk(0)}
+  const undo=n=>{rebuild(mv.slice(0,Math.max(0,mv.length-n)));at.grade.length=mv.length;tell(-1,'Okay, let’s look at it again.');turn()};
+  // The player's turn. was is what the trainer thought of the position before his own move, to notice his slips.
+  async function turn(was){const id=++job;at.text=E.inCheck()?'Your move, in check':'Your move';best=null;save();render();steps([['Let me think','I am looking at the board with you.']]);
+    const show=()=>tools([['Hint',()=>{const m=found(best);hint={f:m.f,t:m.f};sel=-1;render();tell(-1,`Look at your ${the(E.b[m.f])} on ${sqName(m.f)}. Where would it do more?`)},!best],
+      ['Show best move',()=>{const m=found(best),n=san(m);hint=m;sel=-1;render();tell(-1,`I would play ${n}. ${idea(m,n)||'It leaves you in a stronger position.'}`)},!best],['Take back my move',()=>undo(2),mv.length<2]]);show();
+    saw=brain(mv.slice());const a=await saw;if(!live(id))return;best=a;show();thoughts(was&&was[4]===a[4]&&cost(was,a)>=20)}
+  at.move=async(f,t,p,slide)=>{const before=mv.slice(),asked=saw;if(!apply(f,t,p))return;const id=++job;mv.push([f,t,p]);sel=-1;hint=null;at.text=at.foe+' is thinking';steps([]);tools([]);render();glide(f,t,slide);
+    if(over){at.grade.push(0);return finish()}
+    let a=await asked;const b=await brain(mv.slice());if(!live(id))return;if(a[4]!==b[4])a=await brain(before);if(!live(id))return;
+    const n=sans[sans.length-1],same=a.slice(0,3).join()===[f,t,p].join(),loss=same?0:a[4]===b[4]?cost(a,b):0,g=same?0:loss>=30?4:loss>=20||a[4]===b[4]&&a[3]>-700&&a[3]+b[3]>=250&&-b[3]<500?3:loss<10?1:2; // giving away a piece counts even when already behind
+    at.grade[mv.length-1]=g;
+    const[name,why]=earlier(()=>{const m=found(a);if(!m)return['',''];const n=san(m);return[n,idea(m,n)]});
+    if(g>2){const m=found(b),r=m?san(m):'';at.text='Are you sure?';render();
+      tell(g+1,b[3]>9e4&&r?`After ${n}, I can force checkmate, starting with ${r}.`:a[3]>9e4?'You had a forced checkmate there. Look at every check.':m?.c?`After ${n}, I can play ${r} and take your ${the(m.c)}.`:r?`After ${n}, I have ${r}. There was something much better.`:'There was something much better.');
+      $('say').insertAdjacentHTML('beforeend','<button id="more">Take it back</button>');$('more').onclick=()=>undo(1);
+      return tools([['Take it back',()=>undo(1),0,'go'],['Play on',()=>{tell(-1,'Okay, let’s play on.');reply(b)}]])}
+    g===0?tell(1):g===2?tell(3,name?`${name} was better. ${why}`:''):loss<3||!name?tell(mv.length%4>1?-1:2,mv.length%4>1?`${n} is a good move.`:''):tell(-1,`${n} is fine. ${name} was a little better. ${why}`);reply(b)};
+  // The trainer's move. b is the best move here; only the Master level always plays it.
+  async function reply(b){const id=++job,since=Date.now();at.text=at.foe+' is thinking';tools([]);save();render();
+    const r=power===MASTER?await brain(mv.slice(),1000):await queue(()=>search(mv.slice(),'',E.strength(power)));if(!live(id))return;
+    await new Promise(ok=>setTimeout(ok,700-(Date.now()-since)));if(!live(id))return;
+    if(!apply(...r.slice(0,3)))return;mv.push(r.slice(0,3));at.grade.push(-1);render();glide(r[0],r[1],true);over?finish():turn(b)}
+  function finish(){job++;at.done=true;duel=null;const how=!over.startsWith('Checkmate')?2:E.side===at.me?1:0;past.unshift({mv:mv.slice(),mod:'',bot:d.coach,me:at.me,how,lv:d.lv});past.length=Math.min(past.length,10);store();
+    at.text=over;steps([]);render();tell(-1,[`You beat me! ${d.lv<4?'Try a harder level next time.':'That was the hardest level!'}`,'Good fight. Let’s go over it, so you see where it turned.','A draw. Let’s see if one of us missed a win.'][how]);
+    tools([['Review this game',()=>{furl();study(past[0])},0,'go'],['Play again',fresh]]);if(how<2)finale(true);else if(over==='Draw by stalemate')peace()}
+  if(E.side===at.me){tell(-1,mv.length?'Welcome back. Let’s pick up where we left off.':'Take your time. I will think out loud with you.');turn()}
+  else{tell(-1,mv.length?'Welcome back. It is my move.':'I will start. Watch what I go for.');reply()}}
 $('moves').addEventListener('click',e=>{const j=e.target.closest('[data-j]')?.dataset.j;if(j&&lab?.jump&&lab.all[j])lab.jump(+j+1)});
-$('look').onclick=()=>{const g=past.find(g=>g.mod===mod&&g.bot===bot);if(g){furl();quiet();study(g)}};
-$('start4').onclick=()=>visit('puzzles');$('start5').onclick=()=>visit('review');
+$('look').onclick=()=>{const g=past.find(g=>g.lv===undefined&&g.mod===mod&&g.bot===bot);if(g){furl();quiet();study(g)}};
+$('start4').onclick=()=>visit('puzzles');$('start5').onclick=()=>visit('review');$('start6').onclick=()=>visit('spar');
 for(const id of['quiz','past'])$(id).onclick=e=>{const k=e.target.closest('button');if(!k)return;const d=k.dataset;
   if(d.c){opts.coach=+d.c;store();for(const b of $(id).querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b===k)}else if(d.g)study(past[d.g]);else puzzle(d.p?+d.p:after(-1))};
 for(const b of document.querySelectorAll('[data-home]'))b.onclick=()=>show($('lobby'));
