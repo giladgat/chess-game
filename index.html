@@ -79,12 +79,12 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 @media(prefers-reduced-motion:reduce){#say{transition:none}}
 #lobby{overflow-x:clip;min-height:100dvh;display:grid;grid-template-rows:1fr auto;text-align:center}
 #lobby>div{align-self:center;padding:16px 16px 8px}#lobby h1{font-size:clamp(52px,12vw,96px)}
-#lobby nav{display:grid;gap:10px;width:min(300px,100%);margin:16px auto 0}#lobby nav button{height:62px;padding:0;background:var(--gold);color:var(--bg);font:400 56px/1 "Abril Fatface",Georgia,serif}
+#lobby nav{display:grid;gap:12px;width:min(300px,100%);margin:16px auto 0}#lobby nav button{height:76px;padding:0;background:var(--gold);color:var(--bg);font:400 66px/1 "Abril Fatface",Georgia,serif}
 /* Lettered like the title and widened to run most of the way across the button. */
-#lobby nav span{display:block;letter-spacing:.06em;margin-right:-.06em;transform:translateY(-.05em) scaleX(2.02)}
-#lobby #start2 span{transform:translateY(-.05em) scaleX(1.7)}
-#lobby #start6 span{font-size:36px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.05em) scaleX(1.2)}#lobby #start4 span,#lobby #start5 span{font-size:46px;transform:translateY(-.05em) scaleX(1.41)}#lobby #start5 span{transform:translateY(-.05em) scaleX(1.48)}
-#lobby #start3 span{font-size:26px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.1em) scaleX(2.1)}
+#lobby nav span{display:block;letter-spacing:.06em;margin-right:-.06em;transform:translateY(-.05em) scaleX(1.72)}
+#lobby #start2 span{transform:translateY(-.05em) scaleX(1.44)}
+#lobby #start4 span,#lobby #start5 span{font-size:52px;transform:translateY(-.05em) scaleX(1.25)}#lobby #start5 span{transform:translateY(-.05em) scaleX(1.31)}
+#lobby #start3 span{font-size:31px;letter-spacing:.03em;margin-right:-.03em;transform:translateY(-.1em) scaleX(1.8)}
 /* The player's name, shrunk by royal() until it fits. */
 #royal{justify-self:center;width:auto;max-width:100%;height:clamp(84px,17vh,150px);margin-bottom:12px;padding:0 16px;background:none;color:var(--gold);font:900 96px/1 "Cinzel Decorative","Abril Fatface",Georgia,serif;white-space:nowrap;text-shadow:0 3px 0 #0007}
 /* Gilad The Master sits centred on a row of his own, twice as wide. */
@@ -136,6 +136,10 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 #steps{margin:0;padding:12px 14px 12px 34px;border-radius:6px;background:#fff8ec;color:#2a1216;font-size:15px;line-height:1.35}#steps[hidden]{display:none}#steps li+li{margin-top:8px}#steps b{display:block}#steps li::marker{font-weight:600}
 .lab.spar #foe #say{display:block;min-height:104px}#say b{display:block}#foe #more{display:block;min-height:36px;margin:8px 0 0 auto;padding:0 14px;background:var(--gold);color:#2a0a0e}@media(max-width:700px){.lab.spar #foe #say{min-height:142px}.spar #name{font-size:24px}}
 .picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.picks [aria-pressed=true]{background:var(--gold);color:#2a0a0e}
+.tabs{max-width:760px;margin:20px auto 0;grid-template-columns:1fr 1fr}.tabs button{min-height:64px;padding:0 8px;font:400 clamp(19px,5.4vw,26px)/1.1 "Abril Fatface",Georgia,serif}
+/* What to do next, over the board once a game has ended. */
+#over{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:20;width:240px;aspect-ratio:1;display:grid;align-content:center;gap:12px;padding:18px;border-radius:14px;background:#5b5d63;color:#fff;text-align:center;box-shadow:0 0 0 3px #2b2c30,0 16px 40px #000b;animation:over .3s backwards}@keyframes over{from{opacity:0;transform:scale(.85)}}
+#over p{margin:0 0 2px;text-wrap:balance;font:400 24px/1.15 "Abril Fatface",Georgia,serif}#over button{min-height:52px;font-size:18px;background:#d9dade;color:#1d1e21}#over button:first-of-type{background:var(--gold);color:#2a0a0e}@media(prefers-reduced-motion:reduce){#over{animation:none}}
 /* Puzzles, Review and Trainer pages. */
 .train{max-width:760px;margin:20px auto 40px}.train h2{margin:26px 0 10px;font:400 24px/1.1 "Abril Fatface",Georgia,serif}.train p{margin:0}
 .coaches{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px}.coaches button{padding:0 0 6px;overflow:hidden;font-size:14px;line-height:1.1}.coaches svg{display:block;width:100%;margin-bottom:6px}.coaches [aria-pressed=true]{background:var(--gold);color:#2a0a0e;outline:3px solid var(--gold)}
@@ -143,14 +147,14 @@ main[hidden],#lobby[hidden],#squares[hidden],#mods[hidden],.page[hidden]{display
 .past{display:grid;gap:8px}.past button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px 14px 8px 8px;font-size:18px}.past svg{flex:none;width:56px;height:56px;border-radius:5px}.past small{display:block;font-weight:400;font-size:15px}
 .train .go{background:var(--gold);color:#2a0a0e;width:auto;padding:0 28px;margin-top:14px}
 </style></head><body>
-<section id="lobby"><div><h1>Kingfall</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start4"><span>Puzzles</span></button><button id="start5"><span>Review</span></button><button id="start6"><span>Play Trainer</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><button id="royal"></button></section>
+<section id="lobby"><div><h1>Kingfall</h1><nav><button id="start1"><span>Bots</span></button><button id="start2"><span>Mods</span></button><button id="start4"><span>Puzzles</span></button><button id="start5"><span>Review</span></button><button id="start3"><span>Stats and<br>Settings</span></button></nav></div><button id="royal"></button></section>
 <section id="squares" aria-label="Squares" hidden><header><button id="back">Back</button><h1>Choose a bot</h1><p>They get harder from left to right and row by row.</p></header><div id="grid" class="grid"></div><p style="margin:24px 16px;text-align:center;font-size:14px">Judit, Vishy, Garry, Levy, Hikaru and Magnus are cartoon tributes. They are not involved in this game, and their lines are made up. Gilad The Master’s moves come from <a href="https://github.com/nmrugg/stockfish.js" style="color:inherit">Stockfish 18</a>.</p></section>
 <section id="mods" aria-label="Mods" hidden><header><button id="home">Back</button><h1>Mods</h1><p id="pick" role="status"></p><button id="go">Play</button></header><div id="tiles"></div></section>
 <div id="scene"></div>
 <section id="stats" class="page" aria-label="Stats" hidden><header><button id="shut">Back</button><h1>Stats</h1><button id="gear">Settings</button></header><div id="sheet"></div></section>
 <section id="puzzles" class="page" aria-label="Puzzles" hidden><header><button data-home>Back</button><h1>Puzzles</h1></header><div id="quiz" class="train"></div></section>
-<section id="review" class="page" aria-label="Review" hidden><header><button data-home>Back</button><h1>Review a game</h1></header><div id="past" class="train"></div></section>
-<section id="spar" class="page" aria-label="Play your trainer" hidden><header><button data-home>Back</button><h1>Play your trainer</h1></header><div id="ring" class="train"></div></section>
+<section id="review" class="page" aria-label="Review" hidden><header><button data-home>Back</button><h1>Review</h1></header><div class="tabs picks"><button data-to="review" aria-pressed="true">Review a game</button><button data-to="spar" aria-pressed="false">Play your trainer</button></div><div id="past" class="train"></div></section>
+<section id="spar" class="page" aria-label="Play your trainer" hidden><header><button data-home>Back</button><h1>Review</h1></header><div class="tabs picks"><button data-to="review" aria-pressed="false">Review a game</button><button data-to="spar" aria-pressed="true">Play your trainer</button></div><div id="ring" class="train"></div></section>
 <section id="settings" class="page" aria-label="Settings" hidden><header><button data-to="stats">Back</button><h1>Settings</h1></header><div id="rows" class="col"></div></section>
 <section id="themes" class="page" aria-label="Theme" hidden><header><button data-to="settings">Back</button><h1>Theme</h1></header><div id="boards"></div></section>
 <section id="sets" class="page" aria-label="Special pieces" hidden><header><button data-to="settings">Back</button><h1>Special pieces</h1></header><div id="packs" class="packs"></div></section>
@@ -319,14 +323,15 @@ function apply(f,t,p){const m=legal.find(o=>o.f===f&&o.t===t&&o.p===p);if(!m)ret
   const left=[...E.b].map((q,s)=>[kind(q),s]).filter(q=>q[0]&&q[0]<6),bishops=left.every(q=>q[0]===3)&&(left.length<2||mod!=='dragon'&&!E.b.some(q=>kind(q)!==Math.abs(q)))&&new Set(left.map(q=>(q[1]+(q[1]>>4))&1)).size<2;
   over=!legal.length?(E.inCheck()?`Checkmate. ${E.side>0?'Black':'White'} wins`:'Draw by stalemate'):seen[k]>2?'Draw by repetition':E.half>=100?'Draw by the 50-move rule':!left.length||bishops||(left.length===1&&left[0][0]===2)?'Draw. Neither side can mate':'';
   return true}
-// The ending plays after a mating move, then opens the start screen. Undo, New game or leaving bumps job, which calls it off.
-function furl(){$('boast')?.remove();$('onward')?.remove();$('flag')?.remove();document.querySelectorAll('.peace').forEach(e=>e.remove());document.querySelector('.mated')?.classList.remove('mated')}
-function finale(stay){const s=E.king(),id=job,col=flip?7-(s&7):s&7,row=flip?s>>4:H-1-(s>>4),d=col<4?1:-1,x=d>0?1:36;
+// Once the ending has played, a box asks what to do next. Undo, New game or leaving bumps job, which calls it off; pressing the board closes it.
+function wrap(ms,review){const id=job;setTimeout(()=>{if(id!==job)return;document.body.insertAdjacentHTML('beforeend',`<div id="over" role="dialog" aria-label="Game over"><p>${over}</p><button>Review game</button><button>Go back to lobby</button></div>`);
+  const z=$('board').getBoundingClientRect();$('over').style.left=z.x+z.width/2+'px';const[a,b]=$('over').querySelectorAll('button');a.onclick=review;b.onclick=()=>exit($('lobby'));a.focus({preventScroll:true})},ms)}
+function furl(){$('over')?.remove();$('boast')?.remove();$('onward')?.remove();$('flag')?.remove();document.querySelectorAll('.peace').forEach(e=>e.remove());document.querySelector('.mated')?.classList.remove('mated')}
+function finale(){const s=E.king(),col=flip?7-(s&7):s&7,row=flip?s>>4:H-1-(s>>4),d=col<4?1:-1,x=d>0?1:36;
   sq[s].classList.add('mated');
   // Ten units are one square; the pole stands where the cross was and the flag flies toward the middle of the board.
   $('board').insertAdjacentHTML('beforeend',`<svg id="flag" viewBox="0 0 37 18" role="img" aria-label="White flag: Checkmate" style="--lean:${d*3}deg;width:42.550%;left:${4+11.5*(col+.5-x/10)}%;top:${(4+11.5*(row-1.500))/(8+11.5*H)*100}%"><path class="pole" d="M${x} 17.500V.8" stroke="#6b4322" stroke-width="1" stroke-linecap="round"/><g class="cloth" style="transform-origin:${d>0?'left':'right'} center"><path d="M1 1.500q9-1.800 17.500 0t17.500 0v10.500q-9 1.800-17.500 0T1 12z" fill="#fff" stroke="#c9c2bb" stroke-width=".3"/><text x="18.500" y="8.900">Checkmate</text></g></svg>`);
-  $('flag').scrollIntoView({block:'center',behavior:'smooth'});
-  if(!stay)setTimeout(()=>{if(id===job)exit($('lobby'))},5500)}
+  $('flag').scrollIntoView({block:'center',behavior:'smooth'});}
 // Stalemate: each king's flag may fly left or right, higher or lower, straight above its cross or a little to the side;
 // take the pair that covers the least. Measured in squares from the board's top left corner.
 function peace(){const W=2.9,T=1.8,hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
@@ -364,7 +369,7 @@ function boast(){const m=made[made.length-1];if(m?.on)return banner(m.e===m.t?'B
   swell(sq[m.t>m.f?m.t-1:m.t+1])}
 function play(f,t,p,slide=true){if(lab)return(lab.move||answer)(f,t,p,slide);if(!apply(f,t,p))return;mv.push([f,t,p]);if(over)score();prev=null;sel=-1;hint=null;job++;busy=false;render();banter();
   glide(f,t,slide);
-  if(over.startsWith('Checkmate'))finale();else{boast();if(over==='Draw by stalemate')peace();next()}}
+  if(over.startsWith('Checkmate'))finale();else{boast();if(over==='Draw by stalemate')peace();next()}if(over)wrap(over.startsWith('Draw')&&!over.endsWith('stalemate')?1000:3400,()=>$('look').click())}
 function glide(f,t,slide){
   const end=made[made.length-1].e;
   if((slide||end!==t)&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const z=sq[end].getBoundingClientRect(),from=(s,turn)=>{const a=sq[s].getBoundingClientRect();return{transform:`translate(${a.x-z.x}px,${a.y-z.y}px) rotate(${turn}deg)`}};
@@ -415,7 +420,7 @@ function render(){const last=made[made.length-1],to=sel<0?[]:legal.filter(m=>m.f
   if(!mv.length)delete scored[mod+bot];
   store()}
 
-$('board').addEventListener('pointerdown',e=>{const k=e.target.closest('.sq');if(!k||e.button||!human()||!$('promo').hidden)return;const s=+k.dataset.s;
+$('board').addEventListener('pointerdown',e=>{$('over')?.remove();const k=e.target.closest('.sq');if(!k||e.button||!human()||!$('promo').hidden)return;const s=+k.dataset.s;
   if(E.b[s]*E.side<=0){tap(s);return}
   drag={s,was:sel===s,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};sel=s;render();$('board').setPointerCapture(e.pointerId)});
 $('board').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(!drag.on&&Math.hypot(x,y)<6)return;
@@ -643,12 +648,12 @@ function spar(d){opts.coach=d.coach;const at={spar:true,home:'spar',me:d.me,foe:
     if(!apply(...r.slice(0,3)))return;mv.push(r.slice(0,3));at.grade.push(-1);render();glide(r[0],r[1],true);if(over)return finish();boast();turn(b)}
   function finish(){job++;at.done=true;duel=null;const how=!over.startsWith('Checkmate')?2:E.side===at.me?1:0;past.unshift({mv:mv.slice(),mod:game,bot:d.coach,me:at.me,how,lv:d.lv});past.length=Math.min(past.length,10);store();
     at.text=over;steps([]);render();tell(-1,[`You beat me! ${d.lv<4?'Try a harder level next time.':'That was the hardest level!'}`,'Good fight. Let’s go over it, so you see where it turned.','A draw. Let’s see if one of us missed a win.'][how]);
-    tools([['Review this game',()=>{furl();study(past[0])},0,'go'],['Play again',fresh]]);if(how<2)finale(true);else if(over==='Draw by stalemate')peace()}
+    tools([['Review this game',()=>{furl();study(past[0])},0,'go'],['Play again',fresh]]);if(how<2)finale();else if(over==='Draw by stalemate')peace();wrap(how<2||over.endsWith('stalemate')?3400:1000,()=>{furl();study(past[0])})}
   if(E.side===at.me){tell(-1,mv.length?'Welcome back. Let’s pick up where we left off.':'Take your time. I will think out loud with you.');turn()}
   else{tell(-1,mv.length?'Welcome back. It is my move.':'I will start. Watch what I go for.');reply()}}
 $('moves').addEventListener('click',e=>{const j=e.target.closest('[data-j]')?.dataset.j;if(j&&lab?.jump&&lab.all[j])lab.jump(+j+1)});
 $('look').onclick=()=>{const g=past.find(g=>g.lv===undefined&&g.mod===mod&&g.bot===bot);if(g){furl();quiet();study(g)}};
-$('start4').onclick=()=>visit('puzzles');$('start5').onclick=()=>visit('review');$('start6').onclick=()=>visit('spar');
+$('start4').onclick=()=>visit('puzzles');$('start5').onclick=()=>visit('review');
 for(const id of['quiz','past'])$(id).onclick=e=>{const k=e.target.closest('button');if(!k)return;const d=k.dataset;
   if(d.c){opts.coach=+d.c;store();for(const b of $(id).querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',b===k)}else if(d.g)study(past[d.g]);else puzzle(d.p?+d.p:after(-1))};
 for(const b of document.querySelectorAll('[data-home]'))b.onclick=()=>show($('lobby'));
