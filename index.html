@@ -295,7 +295,7 @@ const mode=()=>lab?lab.me:+$('mode').value,human=()=>lab?!!(lab.line||lab.spar)&
 // tally: wins, losses and draws per game key (mod + bot), and streaks. scored marks games already counted, so undoing the last
 // move and winning again doesn't count twice.
 const blank=()=>({by:{},streak:0,best:0,fast:null});
-let tally=blank(),scored={},opts={chat:true,slips:true,custom:true,dots:true,coords:true,theme:-1,last:-1,lastPack:-1,lastView:-1,pack:-1,view:-1,name:'',pic:-1,coach:54,level:1,side:1}; // theme and pack -1 are each bot's own board and pieces; view -1 is no picture; last, lastPack and lastView are the special ones to go back to
+let tally=blank(),scored={},opts={chat:true,slips:true,custom:true,dots:true,coords:true,theme:-1,last:-1,lastPack:-1,lastView:-1,pack:-1,view:-1,name:'',pic:-1,coach:54,level:1,side:1,arena:''}; // theme and pack -1 are each bot's own board and pieces; view -1 is no picture; last, lastPack and lastView are the special ones to go back to
 const state=()=>({games,mode:$('mode').value,mod,bot:open?bot:-1,tally,scored,opts,past,solved,duel});
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 // Profile pictures: [piece, chess set].
@@ -527,12 +527,12 @@ function answer(f,t,p,slide){const at=lab,m=legal.find(o=>o.f===f&&o.t===t&&o.p=
     $('board').insertAdjacentHTML('beforeend','<button id="onward" aria-label="Next puzzle">Next</button>');$('onward').onclick=()=>puzzle(after(at.i));$('onward').focus({preventScroll:true});return}
   tell(1,'Keep going.');setTimeout(()=>{if(lab===at)go(legal.find(m=>uci(m)===at.line[at.n]),true)},650)}
 // One true thing the move m, written n, does for its side, or nothing.
-const idea=(m,n)=>{const k=kind(E.b[m.f]),own=NAMES[k],me=E.side,safe=!E.attacked(m.t,-me),
+const idea=(m,n)=>[basic(m,n),m.on&&m.e!==m.t&&`It slips to ${sqName(m.e)}.`,m.up&&`Now your ${NAMES[kind(E.b[m.f])]} becomes a ${m.up===10?'dragon':NAMES[m.up]}.`,m.x===4&&`It uses the special move of your ${NAMES[kind(E.b[m.f])]}, which works only once.`].filter(Boolean).join(' '),basic=(m,n)=>{const k=kind(E.b[m.f]),own=NAMES[k],me=E.side,safe=!E.attacked(m.t,-me),
   hits=(k===1?[15*me,17*me]:k===2?[14,18,31,33,-14,-18,-31,-33]:[]).map(d=>m.t+d).filter(t=>sq[t]&&E.b[t]*me<0).map(t=>kind(E.b[t])).filter(x=>x>(k===1?1:3)&&x<6).sort((a,b)=>b-a)[0];
   return n.endsWith('#')?'It is checkmate.':m.c?`It takes a ${Math.abs(m.c)===10?'dragon':NAMES[kind(m.c)]}${n.endsWith('+')?' with check':''}.`:m.p?'It turns your pawn into a stronger piece.':m.x===2?'It moves your king away from the center, where it is safer.':
     k>1&&k<6&&safe&&!n.endsWith('+')&&E.attacked(m.f,-me)?`It moves your ${own} off a square they attack.`:n.endsWith('+')?'It gives check.':hits&&m.e===m.t&&(safe||k===1)?`It attacks their ${NAMES[hits]}.`:(k===2||k===3)&&m.f>>4===(me>0?0:H-1)?`It brings your ${own} into the game.`:k===1&&H===8&&[51,52,67,68].includes(m.t)?'It takes space in the center.':''};
 // Review page: a coach and the last ten finished games.
-function shelf(){$('past').innerHTML=`<h2 style="margin-top:0">Choose your trainer</h2>${coaches()}<h2>Choose a game</h2>${past.length?`<div class="past">${past.map((g,i)=>`<button data-g="${i}">${face(g.bot)}<span>${['Won against','Lost to','Drew with'][g.how]} ${BOTS[g.bot][0]}<small>${g.lv>=0?`Trainer game, ${LEVELS[g.lv][0].toLowerCase()}`:MODS[g.mod]||'Normal chess'}, ${Math.ceil(g.mv.length/2)} moves</small></span></button>`).join('')}</div>`:'<p>Finish a game against a bot and it shows up here. Your last ten games are kept.</p>'}<p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
+function shelf(){$('past').innerHTML=`<h2 style="margin-top:0">Choose your trainer</h2>${coaches()}<h2>Choose a game</h2>${past.length?`<div class="past">${past.map((g,i)=>`<button data-g="${i}">${face(g.bot)}<span>${['Won against','Lost to','Drew with'][g.how]} ${BOTS[g.bot][0]}<small>${g.lv>=0?`Trainer game, ${LEVELS[g.lv][0].toLowerCase()}${g.mod?', '+MODS[g.mod]:''}`:MODS[g.mod]||'Normal chess'}, ${Math.ceil(g.mv.length/2)} moves</small></span></button>`).join('')}</div>`:'<p>Finish a game against a bot and it shows up here. Your last ten games are kept.</p>'}<p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
 // What the best move is after each move of a game, and its score for the side to move: Stockfish for normal chess if it loads, or the built-in search.
 let probe=0;
 const search=(list,m,how={max:30,ms:300,noise:0,slip:0})=>new Promise(ok=>{const id='r'+ ++probe;worker.onmessage=({data})=>{if(data.id===id)ok([data.m.f,data.m.t,data.m.p,Math.abs(data.m.s)>9e4?Math.sign(data.m.s)*(1e5-Math.ceil((1e5-Math.abs(data.m.s))/2)):Math.round(data.m.s)])};worker.postMessage({id,mv:list,how,mod:m})});
@@ -576,43 +576,45 @@ async function study(g){const at={me:g.me,foe:BOTS[g.bot][0],all:[],grade:[],at:
 // Play your trainer: a normal game in which the coach explains each of his moves, walks through what to look at before
 // yours, and stops you when a move loses a lot. Each level is a name and the bot whose strength it borrows.
 const LEVELS=[['Beginner',4],['Easy',14],['Medium',26],['Hard',45],['Master',MASTER]];
-let duel=null; // the unfinished game with a trainer: {mv,lv,me,coach,grade}
-function gym(){$('ring').innerHTML=`${duel?`<button class="go" data-on>Continue against ${BOTS[duel.coach][0]}, ${LEVELS[duel.lv][0]}</button>`:''}<h2${duel?'':' style="margin-top:0"'}>Choose your trainer</h2>${coaches()}
+let duel=null; // the unfinished game with a trainer: {mv,lv,me,coach,grade,mod}
+function gym(){$('ring').innerHTML=`${duel?`<button class="go" data-on>Continue against ${BOTS[duel.coach][0]}, ${LEVELS[duel.lv][0]}${duel.mod?', '+MODS[duel.mod]:''}</button>`:''}<h2${duel?'':' style="margin-top:0"'}>Choose your trainer</h2>${coaches()}
   <h2>Choose the difficulty</h2><div class="picks">${LEVELS.map(([t],i)=>`<button data-l="${i}" aria-pressed="${opts.level===i}">${t}</button>`).join('')}</div>
+  <h2>Choose the game</h2><div class="picks">${[['','Normal chess'],...Object.entries(MODS)].map(([m,t])=>`<button data-g="${m}" aria-pressed="${opts.arena===m}">${t}</button>`).join('')}</div>
   <h2>You play</h2><div class="picks">${[[1,'White'],[-1,'Black']].map(([v,t])=>`<button data-m="${v}" aria-pressed="${opts.side===v}">${t}</button>`).join('')}</div>
   <button class="go" data-new>${duel?'Start a new game':'Start'}</button><p style="margin-top:28px;font-size:14px">The trainers are cartoon tributes. The real players are not involved, and their lines are made up.</p>`}
-const fresh=()=>spar({mv:[],lv:opts.level,me:opts.side,coach:opts.coach,grade:[]});
+const fresh=()=>spar({mv:[],lv:opts.level,me:opts.side,coach:opts.coach,grade:[],mod:opts.arena});
 $('ring').onclick=e=>{const k=e.target.closest('button');if(!k)return;const d=k.dataset;if('on'in d)return spar(duel);if('new'in d)return fresh();
-  const key=d.c?'coach':d.l?'level':'side';opts[key]=+(d.c||d.l||d.m);store();for(const b of k.parentNode.children)b.setAttribute('aria-pressed',b===k)};
-const the=p=>NAMES[kind(p)],SCOUT=engine();
-// The board as it stands with side s to move, for asking what that side could do next.
-const fen=s=>Array.from({length:8},(_,i)=>{let r='';for(let f=0;f<8;f++){const p=E.b[(7-i)*16+f];r+=p?(p>0?' PNBRQK':' pnbrqk')[Math.abs(p)]:1}return r}).join('/')+` ${s>0?'w':'b'} - - 0 1`;
+  if('g'in d)opts.arena=d.g;else opts[d.c?'coach':d.l?'level':'side']=+(d.c||d.l||d.m);store();for(const b of k.parentNode.children)b.setAttribute('aria-pressed',b===k)};
+const the=p=>Math.abs(p)===10?'dragon':NAMES[kind(p)];
+// The board as it stands with side s to move, for asking what that side could do next. The kings are loaded, then the rest is copied.
+const SCOUTS={'':engine(),long:engine(16),animal:engine(8,true),banana:engine(8,false,true),dragon:engine(8,false,false,true)};
+function scout(s){const X=SCOUTS[mod];X.load(Array.from({length:H},(_,i)=>{let r='';for(let f=0;f<8;f++){const p=E.b[(H-1-i)*16+f];r+=p===6?'K':p===-6?'k':1}return r}).join('/')+` ${s>0?'w':'b'} - - 0 1`);X.b.set(E.b);X.peel.set(E.peel);return X}
 // What the side to move in X has: checks, mates on the spot, and captures that win something, best first, one for each piece that can be taken.
 function chances(X){const out={checks:0,mates:[],wins:[]};
-  for(const m of X.legal()){const own=X.b[m.f];X.make(m);const r=X.legal(),chk=X.inCheck(),back=r.some(o=>o.c&&o.t===m.t);X.undo();
+  for(const m of X.legal()){const own=X.b[m.f];X.make(m);const r=X.legal(),chk=X.inCheck(),back=r.some(o=>o.c&&o.e===m.e);X.undo();
     if(chk){out.checks++;if(!r.length)out.mates.push(m)}
     const gain=m.c&&m.x!==1?VALUE[kind(m.c)]-(back?VALUE[kind(own)]:0):0;if(gain>0)out.wins.push({m,gain,back,own})}
-  out.wins=out.wins.sort((a,b)=>b.gain-a.gain).filter((w,i,a)=>a.findIndex(o=>o.m.t===w.m.t)===i);return out}
+  out.wins=out.wins.sort((a,b)=>b.gain-a.gain).filter((w,i,a)=>a.findIndex(o=>o.m.e===w.m.e)===i);return out}
 // The same reason, told by the one who made the move.
 const flipped=t=>t.replace(/\b(your|their|they)\b/g,w=>({your:'my',their:'your',they:'you'})[w]);
 // Run f on the position before the last move.
 const earlier=f=>{const now=legal,m=made[made.length-1];E.undo();legal=E.legal();const r=f(m);E.make(m);legal=now;return r};
 const found=a=>legal.find(m=>m.f===a[0]&&m.t===a[1]&&m.p===a[2]);
-function spar(d){opts.coach=d.coach;const at={spar:true,home:'spar',me:d.me,foe:BOTS[d.coach][0],grade:d.grade.slice(),text:''},[level,power]=LEVELS[d.lv];
-  bench(at);$('rung').textContent=`Your trainer, ${level.toLowerCase()} level`;rebuild(d.mv);
-  let sf=null,line=Promise.resolve(),best=null,saw=null;wake().then(b=>sf=b).catch(()=>{});
+function spar(d){opts.coach=d.coach;const at={spar:true,home:'spar',me:d.me,foe:BOTS[d.coach][0],grade:d.grade.slice(),text:''},[level,power]=LEVELS[d.lv],game=d.mod||'';
+  bench(at,game);$('rung').textContent=`Your trainer, ${level.toLowerCase()} level${game?', '+MODS[game]:''}`;rebuild(d.mv);
+  let sf=null,line=Promise.resolve(),best=null,saw=null;if(!game)wake().then(b=>sf=b).catch(()=>{}); // Stockfish only knows normal chess
   // The best move in a position, its score, and whether Stockfish said so. One question at a time.
-  const queue=f=>line=line.then(()=>lab===at?f():null),brain=(list,ms=350)=>queue(async()=>{if(sf)try{return[...await consult(sf,list,ms),1]}catch{sf=null}return[...await search(list,''),0]});
+  const queue=f=>line=line.then(()=>lab===at?f():null),brain=(list,ms=350)=>queue(async()=>{if(sf)try{return[...await consult(sf,list,ms),1]}catch{sf=null}return[...await search(list,game,{max:30,ms,noise:0,slip:0}),0]});
   const steps=list=>{$('steps').innerHTML=list.map(([q,a])=>`<li><b>${q}</b>${a}</li>`).join('');$('steps').hidden=!list.length};
-  const save=()=>{duel={mv:mv.slice(),lv:d.lv,me:d.me,coach:d.coach,grade:at.grade.slice()};store()},live=id=>lab===at&&job===id;
+  const save=()=>{duel={mv:mv.slice(),lv:d.lv,me:d.me,coach:d.coach,grade:at.grade.slice(),mod:game};store()},live=id=>lab===at&&job===id;
   const cost=(a,b)=>Math.max(0,win(a[3])-win(-b[3]));
   // What the best move is about, without giving it away.
-  const plan=(m,threat)=>{const n=san(m),own=the(E.b[m.f]),why=idea(m,n);return n.endsWith('#')?'You can win right now. Look at every check.':m.c?'I would start with your captures. One of them is the best move here.':m.p?'You have a pawn that is ready to become a queen.':m.x===2?'Your king is still in the center. Castle to make it safe.':/off a square/.test(why)?`Your ${own} is under attack. Find it a better square.`:n.endsWith('+')?'I would look at your checks first. One of them is strong.':/attacks their/.test(why)?`Look for a move that attacks my ${why.match(/(\w+)\.$/)[1]}.`:/into the game/.test(why)?`Bring out a new piece. I would look at a ${own} that is still at home.`:/space/.test(why)?'Take space in the center with a pawn.':E.inCheck()?`Get out of check first. I would use your ${own}.`:threat?`Deal with my threat, or make a bigger one. I would look at your ${own}.`:`Nothing is urgent, so make a piece better. I would look at your ${own}${own==='king'||own==='queen'?'':'s'}.`};
-  function thoughts(slip){const me=chances(E),chk=E.inCheck(),list=[];let mine=null;if(!chk){SCOUT.load(fen(-at.me));mine=chances(SCOUT)}
+  const plan=(m,threat)=>{const n=san(m),own=the(E.b[m.f]),why=idea(m,n);return n.endsWith('#')?'You can win right now. Look at every check.':m.c?'I would start with your captures. One of them is the best move here.':m.p?'You have a pawn that is ready to become a queen.':m.x===2?'Your king is still in the center. Castle to make it safe.':/off a square/.test(why)?`I am aiming at your ${own}. Find it a better square.`:n.endsWith('+')?'I would look at your checks first. One of them is strong.':/attacks their/.test(why)?`Look for a move that attacks my ${why.match(/attacks their (\w+)/)[1]}.`:/into the game/.test(why)?`Bring out a new piece. I would look at a ${own} that is still at home.`:/space/.test(why)?'Take space in the center with a pawn.':E.inCheck()?`Get out of check first. I would use your ${own}.`:threat?`Deal with my threat, or make a bigger one. I would look at your ${own}.`:`Nothing is urgent, so make a piece better. I would look at your ${own}${own==='king'||own==='queen'?'':'s'}.`};
+  function thoughts(slip){const me=chances(E),chk=E.inCheck(),list=[];let mine=null;if(!chk)mine=chances(scout(-at.me))
     if(made.length)list.push(['What did my move do?',earlier(m=>{const n=sans[sans.length-1];return`I played ${n}. ${flipped(idea(m,n))||'It is a quiet move.'}`})+(slip?' But I think I slipped. Can you see why?':'')]);
-    else list.push(['Where do I start?','Every game starts with the same three jobs: take the center, bring out your pieces, and make your king safe.']);
-    if(made.length)list.push(['Is anything of yours in danger?',chk?'Yes, your king is in check. Can you take the piece, block it, or move the king?':mine.mates.length?`Yes! I am threatening checkmate on ${sqName(mine.mates[0].t)}. Stop that first.`:mine.wins.length?mine.wins.slice(0,2).map(({m,back,own})=>`I can take your ${the(m.c)} on ${sqName(m.t)}${back?` with a ${the(own)}, which is worth less`:', and you can’t take back'}.`).join(' '):'I don’t see a piece I can win by just taking it.']);
-    if(made.length)list.push(['What can you check or take?',me.mates.length?'Look at every check. One of them ends the game!':me.wins.length?me.wins.slice(0,2).map(({m,back,own})=>`Your ${the(own)} can take my ${the(m.c)} on ${sqName(m.t)}${back?'. I can take back, but you get more':', and I can’t take back'}.`).join(' ')+(me.wins.some(w=>w.m.t===best[1])?'':' But look twice, because I see something better.'):me.checks?`You have ${me.checks===1?'one check':me.checks+' checks'}, but no capture that simply wins something.`:'No checks, and no capture that simply wins something.']);
+    else list.push(['Where do I start?','Every game starts with the same three jobs: take the center, bring out your pieces, and make your king safe.'+({animal:' Here each horse and owl also has a small extra move it can use once.',long:' The board is long here, so pawns need more time to reach the end.',banana:' And watch the bananas: land on one and you slip one square further.',dragon:' Here every capture makes your piece stronger, so small captures matter.'}[game]||'')]);
+    if(made.length)list.push(['Is anything of yours in danger?',chk?'Yes, your king is in check. Can you take the piece, block it, or move the king?':mine.mates.length?`Yes! I am threatening checkmate on ${sqName(mine.mates[0].e)}. Stop that first.`:mine.wins.length?mine.wins.slice(0,2).map(({m,back,own})=>`I can take your ${the(m.c)} on ${sqName(m.e)}${back?` with a ${the(own)}, which is worth less`:', and you can’t take back'}.`).join(' '):'I don’t see a piece I can win by just taking it.']);
+    if(made.length)list.push(['What can you check or take?',me.mates.length?'Look at every check. One of them ends the game!':me.wins.length?me.wins.slice(0,2).map(({m,back,own})=>`Your ${the(own)} can take my ${the(m.c)} on ${sqName(m.e)}${back?'. I can take back, but you get more':', and I can’t take back'}.`).join(' ')+(me.wins.some(w=>w.m.f===best[0]&&w.m.t===best[1])?'':' But look twice, because I see something better.'):me.checks?`You have ${me.checks===1?'one check':me.checks+' checks'}, but no capture that simply wins something.`:'No checks, and no capture that simply wins something.']);
     const m=found(best);if(m)list.push(['So what is the plan?',plan(m,mine&&(mine.mates.length||mine.wins.length))]);steps(list);
     // The bubble gives the same thoughts one at a time, so they can be followed without leaving the board.
     const talk=i=>{const e=$('say');if(!i)e.textContent+=' '+list[0][1];else e.innerHTML=`<span><b>${list[i][0]}</b> ${list[i][1]}</span>`;if(!list[i+1])return;
@@ -623,7 +625,7 @@ function spar(d){opts.coach=d.coach;const at={spar:true,home:'spar',me:d.me,foe:
     const show=()=>tools([['Hint',()=>{const m=found(best);hint={f:m.f,t:m.f};sel=-1;render();tell(-1,`Look at your ${the(E.b[m.f])} on ${sqName(m.f)}. Where would it do more?`)},!best],
       ['Show best move',()=>{const m=found(best),n=san(m);hint=m;sel=-1;render();tell(-1,`I would play ${n}. ${idea(m,n)||'It leaves you in a stronger position.'}`)},!best],['Take back my move',()=>undo(2),mv.length<2]]);show();
     saw=brain(mv.slice());const a=await saw;if(!live(id))return;best=a;show();thoughts(was&&was[4]===a[4]&&cost(was,a)>=20)}
-  at.move=async(f,t,p,slide)=>{const before=mv.slice(),asked=saw;if(!apply(f,t,p))return;const id=++job;mv.push([f,t,p]);sel=-1;hint=null;at.text=at.foe+' is thinking';steps([]);tools([]);render();glide(f,t,slide);
+  at.move=async(f,t,p,slide)=>{const before=mv.slice(),asked=saw;if(!apply(f,t,p))return;const id=++job;mv.push([f,t,p]);sel=-1;hint=null;at.text=at.foe+' is thinking';steps([]);tools([]);render();glide(f,t,slide);if(!over)boast();
     if(over){at.grade.push(0);return finish()}
     let a=await asked;const b=await brain(mv.slice());if(!live(id))return;if(a[4]!==b[4])a=await brain(before);if(!live(id))return;
     const n=sans[sans.length-1],same=a.slice(0,3).join()===[f,t,p].join(),loss=same?0:a[4]===b[4]?cost(a,b):0,g=same?0:loss>=30?4:loss>=20||a[4]===b[4]&&a[3]>-700&&a[3]+b[3]>=250&&-b[3]<500?3:loss<10?1:2; // giving away a piece counts even when already behind
@@ -636,10 +638,10 @@ function spar(d){opts.coach=d.coach;const at={spar:true,home:'spar',me:d.me,foe:
     g===0?tell(1):g===2?tell(3,name?`${name} was better. ${why}`:''):loss<3||!name?tell(mv.length%4>1?-1:2,mv.length%4>1?`${n} is a good move.`:''):tell(-1,`${n} is fine. ${name} was a little better. ${why}`);reply(b)};
   // The trainer's move. b is the best move here; only the Master level always plays it.
   async function reply(b){const id=++job,since=Date.now();at.text=at.foe+' is thinking';tools([]);save();render();
-    const r=power===MASTER?await brain(mv.slice(),1000):await queue(()=>search(mv.slice(),'',E.strength(power)));if(!live(id))return;
+    const r=power===MASTER?await brain(mv.slice(),1000):await queue(()=>search(mv.slice(),game,E.strength(power)));if(!live(id))return;
     await new Promise(ok=>setTimeout(ok,700-(Date.now()-since)));if(!live(id))return;
-    if(!apply(...r.slice(0,3)))return;mv.push(r.slice(0,3));at.grade.push(-1);render();glide(r[0],r[1],true);over?finish():turn(b)}
-  function finish(){job++;at.done=true;duel=null;const how=!over.startsWith('Checkmate')?2:E.side===at.me?1:0;past.unshift({mv:mv.slice(),mod:'',bot:d.coach,me:at.me,how,lv:d.lv});past.length=Math.min(past.length,10);store();
+    if(!apply(...r.slice(0,3)))return;mv.push(r.slice(0,3));at.grade.push(-1);render();glide(r[0],r[1],true);if(over)return finish();boast();turn(b)}
+  function finish(){job++;at.done=true;duel=null;const how=!over.startsWith('Checkmate')?2:E.side===at.me?1:0;past.unshift({mv:mv.slice(),mod:game,bot:d.coach,me:at.me,how,lv:d.lv});past.length=Math.min(past.length,10);store();
     at.text=over;steps([]);render();tell(-1,[`You beat me! ${d.lv<4?'Try a harder level next time.':'That was the hardest level!'}`,'Good fight. Let’s go over it, so you see where it turned.','A draw. Let’s see if one of us missed a win.'][how]);
     tools([['Review this game',()=>{furl();study(past[0])},0,'go'],['Play again',fresh]]);if(how<2)finale(true);else if(over==='Draw by stalemate')peace()}
   if(E.side===at.me){tell(-1,mv.length?'Welcome back. Let’s pick up where we left off.':'Take your time. I will think out loud with you.');turn()}
